@@ -6,6 +6,10 @@ remain easy to audit. Values are initial starting points for later P3 tasks.
 
 # Minimum duration for a sustained surface-gasping episode, in seconds.
 MIN_DURATION_S = 2.0
+# Minimum number of boxes required for motion features.
+MIN_BOXES = 3
+# Width of the centered moving-median speed smoother.
+SPEED_MEDIAN_WINDOW = 3
 # Upper normalized y-coordinate for the surface zone.
 ZONE_TOP = 0.20
 # Lower normalized y-coordinate for the bottom zone.

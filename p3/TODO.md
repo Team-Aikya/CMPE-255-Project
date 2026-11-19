@@ -18,7 +18,7 @@
   - Files: `p3/behavior.py`, `p3/fusion.py`, `p3/thresholds.py`, `p3/tests/test_skeleton.py`.
   - Behavior: `BehaviorAnalyzer.run` returns `[]`; `AlertFusion.run` returns a valid `Report` with no alerts.
   - Acceptance: `make test-p3` passes without skips; `make test-integration MEMBER=p3` green.
-- [ ] **P3-02** Per-track features
+- [x] **P3-02** Per-track features
   - Files: `p3/features.py`, `p3/tests/test_features.py`.
   - Behavior: `track_features(track, clip) -> dict` with: `duration_s`, `n_boxes`, `speed_series` (normalized units per second, smoothed with a short moving median, handles gaps by using the real `t` difference), `median_speed`, `p90_speed`, `frac_top` (fraction of time centre `cy < ZONE_TOP`), `frac_bottom` (`cy > ZONE_BOTTOM`), `heading_change_rate` (rad/s), `mean_cx`, `mean_cy`. Tracks with fewer than `MIN_BOXES` return `{"too_short": True}`.
   - Acceptance: unit tests on hand-built tracks (stationary, straight line, zig-zag, 1-box, empty) give the expected numbers within 1e-6.
