@@ -14,7 +14,7 @@
 - `p3/thresholds.py`: every threshold in ONE documented module.
 
 ## Tasks (in dependency order)
-- [ ] **P3-01** Skeleton classes (merge early)
+- [x] **P3-01** Skeleton classes (merge early)
   - Files: `p3/behavior.py`, `p3/fusion.py`, `p3/thresholds.py`, `p3/tests/test_skeleton.py`.
   - Behavior: `BehaviorAnalyzer.run` returns `[]`; `AlertFusion.run` returns a valid `Report` with no alerts.
   - Acceptance: `make test-p3` passes without skips; `make test-integration MEMBER=p3` green.
