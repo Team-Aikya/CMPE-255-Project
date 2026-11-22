@@ -7,7 +7,7 @@ Trained weights are gitignored (`p4/weights/` stays out of git per `COMMON.md` s
 
 ## Where to Get the Trained Weights
 - **Model file:** `p4/weights/model.joblib` (~2.51 MB, `HistGradientBoostingClassifier` multi-label bundle trained on `data/p4`, test 4-class macro-F1 = `0.794`, 3-visual macro-F1 = `0.757`).
-- **Shared team drive link:** *(P4: upload `p4/weights/model.joblib` to the shared team drive and paste the link here)*
+- **Shared team drive link:** [CMPE-255 Shared Drive (`model.joblib`)](https://drive.google.com/drive/folders/0AJCk1IlRQgjxUk9PVA)
 
 ## How to Place Them
 1. Download `model.joblib` from the shared team drive link above.
