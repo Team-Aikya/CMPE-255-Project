@@ -5,7 +5,7 @@ import math
 import statistics
 from typing import Any
 
-from core.schemas import Clip, FishTrack
+from core.schemas import Clip, FishTrack, TrackSet
 from p3 import thresholds as T
 
 
@@ -121,4 +121,81 @@ def track_features(track: FishTrack, clip: Clip) -> dict[str, Any]:
         "heading_change_rate": float(heading_change_rate),
         "mean_cx": float(statistics.mean(cxs)),
         "mean_cy": float(statistics.mean(cys)),
+    }
+
+
+def _boxes_by_frame(track: FishTrack) -> dict[int, Any]:
+    """Return a frame-indexed copy of a track's boxes."""
+    boxes: dict[int, Any] = {}
+    for box in list(getattr(track, "boxes", []) or []):
+        try:
+            boxes[int(box.frame_idx)] = box
+        except (AttributeError, TypeError, ValueError):
+            continue
+    return boxes
+
+
+def group_features(tracks: TrackSet, clip: Clip) -> dict[str, Any]:
+    """Compute group motion and per-track nearest-neighbor features.
+
+    Neighbors are matched by original ``frame_idx`` so gaps in one track do not
+    create artificial distances.  For each track, the nearest other fish is
+    selected independently at every frame where at least one other track is
+    present, then those distances are averaged.  ``median_speed`` is the
+    median of the valid per-track median speeds, giving each fish equal weight.
+
+    ``isolation_eligible`` is false for groups with fewer than three tracks;
+    callers should use it to gate the isolation behavior rule.
+    """
+    try:
+        track_list = list(getattr(tracks, "tracks", []) or [])
+    except Exception:
+        track_list = []
+
+    per_track: dict[int, dict[str, float]] = {}
+    frame_boxes = [_boxes_by_frame(track) for track in track_list]
+    speeds: list[float] = []
+
+    for track in track_list:
+        try:
+            features = track_features(track, clip)
+            speed = float(features.get("median_speed", 0.0))
+            if not features.get("too_short") and math.isfinite(speed):
+                speeds.append(speed)
+        except Exception:
+            continue
+
+    for index, track in enumerate(track_list):
+        distances: list[float] = []
+        for frame_idx, box in frame_boxes[index].items():
+            nearest: float | None = None
+            try:
+                cx, cy = float(box.cx), float(box.cy)
+            except (AttributeError, TypeError, ValueError):
+                continue
+            for other_index, other_boxes in enumerate(frame_boxes):
+                if other_index == index or frame_idx not in other_boxes:
+                    continue
+                other = other_boxes[frame_idx]
+                try:
+                    distance = math.hypot(cx - float(other.cx), cy - float(other.cy))
+                except (AttributeError, TypeError, ValueError):
+                    continue
+                if math.isfinite(distance) and (nearest is None or distance < nearest):
+                    nearest = distance
+            if nearest is not None:
+                distances.append(nearest)
+
+        try:
+            track_id = int(track.track_id)
+        except (AttributeError, TypeError, ValueError):
+            continue
+        per_track[track_id] = {
+            "mean_nn_distance": float(statistics.mean(distances)) if distances else 0.0,
+        }
+
+    return {
+        "per_track": per_track,
+        "median_speed": float(statistics.median(speeds)) if speeds else 0.0,
+        "isolation_eligible": len(track_list) >= 3,
     }

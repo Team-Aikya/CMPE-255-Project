@@ -6,6 +6,12 @@ remain easy to audit. Values are initial starting points for later P3 tasks.
 
 # Minimum duration for a sustained surface-gasping episode, in seconds.
 MIN_DURATION_S = 2.0
+# Minimum fraction of observed time spent in the surface zone.
+TOP_FRACTION = 0.60
+# Minimum fraction of observed time spent in the bottom zone.
+BOTTOM_FRACTION = 0.70
+# Minimum fraction of observed time isolated from the group.
+ISOLATION_FRACTION = 0.60
 # Minimum number of boxes required for motion features.
 MIN_BOXES = 3
 # Width of the centered moving-median speed smoother.
@@ -26,5 +32,7 @@ FAST = 0.30
 TURNY = 1.00
 # Minimum mean nearest-neighbor distance for isolation.
 ISO_DIST = 0.25
+# Feature-margin scale used to turn rule evidence into confidence.
+SCORE_MARGIN_SCALE = 0.10
 # Minimum confidence required for an alert to be shown.
 ALERT_MIN_CONF = 0.35

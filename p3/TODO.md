@@ -22,11 +22,11 @@
   - Files: `p3/features.py`, `p3/tests/test_features.py`.
   - Behavior: `track_features(track, clip) -> dict` with: `duration_s`, `n_boxes`, `speed_series` (normalized units per second, smoothed with a short moving median, handles gaps by using the real `t` difference), `median_speed`, `p90_speed`, `frac_top` (fraction of time centre `cy < ZONE_TOP`), `frac_bottom` (`cy > ZONE_BOTTOM`), `heading_change_rate` (rad/s), `mean_cx`, `mean_cy`. Tracks with fewer than `MIN_BOXES` return `{"too_short": True}`.
   - Acceptance: unit tests on hand-built tracks (stationary, straight line, zig-zag, 1-box, empty) give the expected numbers within 1e-6.
-- [ ] **P3-03** Group features
+- [x] **P3-03** Group features
   - Files: `p3/features.py`, test `p3/tests/test_group.py`.
   - Behavior: `group_features(tracks, clip) -> dict` giving, per track, `mean_nn_distance` (mean distance to the nearest other fish over frames where both exist), and the group's `median_speed`. Needs >= 3 tracks, otherwise isolation is not evaluated.
   - Acceptance: unit test with 4 clustered + 1 far fish gives the far fish the largest `mean_nn_distance`.
-- [ ] **P3-04** Behavior rules
+- [x] **P3-04** Behavior rules
   - Files: `p3/rules.py`, `p3/thresholds.py`, `p3/tests/test_rules.py`.
   - Behavior (starting definitions, calibrate in P3-06): `surface_gasping` = `frac_top >= 0.6` and sustained >= `MIN_DURATION_S`; `bottom_sitting` = `frac_bottom >= 0.7` and `median_speed <= SLOW`; `lethargy` = `median_speed <= LETHARGY_ABS` or `<= LETHARGY_REL * group_median_speed`, and not bottom-sitting; `erratic_swimming` = `p90_speed >= FAST` and `heading_change_rate >= TURNY`; `isolation` = `mean_nn_distance >= ISO_DIST` for >= 60% of time, only when >= 3 tracks. Each rule returns `(fired: bool, score: 0..1, evidence: dict, t_start, t_end)`; score maps the margin over the threshold to 0..1 (never exactly 0 or 1 unless extreme).
   - Acceptance: each rule has a positive and a negative unit test on hand-built tracks.
