@@ -113,14 +113,18 @@ def lethargy(features: Mapping[str, Any], group_median_speed: float | None = Non
     absolute_hit = median_speed <= T.LETHARGY_ABS
     relative_hit = group_median_speed > 0.0 and median_speed <= relative_threshold
     bottom_hit = bottom_sitting(features)[0]
+    surface_hit = surface_gasping(features)[0]
+    isolation_hit = isolation(features)[0]
     evidence = {
         "median_speed": median_speed,
         "group_median_speed": group_median_speed,
         "absolute_threshold": T.LETHARGY_ABS,
         "relative_threshold": relative_threshold,
         "bottom_sitting": bottom_hit,
+        "surface_gasping": surface_hit,
+        "isolation": isolation_hit,
     }
-    if bottom_hit or not (absolute_hit or relative_hit):
+    if bottom_hit or surface_hit or isolation_hit or not (absolute_hit or relative_hit):
         return _negative(features, evidence)
 
     margins: list[tuple[float, float]] = []

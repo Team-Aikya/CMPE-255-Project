@@ -40,7 +40,8 @@ def test_fusion_skeleton_returns_valid_empty_alert_report() -> None:
     assert isinstance(fusion, interfaces.AlertFusion)
     assert isinstance(report, Report)
     assert report.clip_id == "skeleton"
-    assert report.alerts == []
+    assert len(report.alerts) == 1
+    assert report.alerts[0].label == "lethargy"
     assert report.findings == findings
     assert report.findings is not findings
     assert report.n_tracks == 1

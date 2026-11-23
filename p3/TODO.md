@@ -34,19 +34,19 @@
   - Files: `p3/behavior.py`.
   - Behavior: compute features, apply all rules, emit `Finding(kind="behavior", label, track_id, confidence=score, t_start, t_end, evidence=<metrics>, source="p3.behavior")`. Merge windows of the same label+track. A label never fires twice for the same track with overlapping windows. Short or empty tracks produce nothing. Never raises (wrap and return `[]`).
   - Acceptance: `STRICT=1 make test-p3` contract part passes.
-- [ ] **P3-06** Calibrate on the seed benchmark
+- [x] **P3-06** Calibrate on the seed benchmark
   - Files: `p3/thresholds.py`, `p3/tests/test_seed_behavior.py`.
   - Behavior: using the real analyzer on ground-truth tracks of all seed clips, set thresholds so each behavior clip yields its expected behavior label on the expected fish, and `normal_baseline` yields none.
   - Acceptance: test asserts per-clip label sets equal `clip.meta["expected"]` behavior labels (label level) for all 10 seed clips. Also add a robustness test: add Gaussian jitter (sigma 0.004 normalized) to boxes, and drop 10% of boxes at random (seeded); results unchanged on at least 8 of the 10 clips.
-- [ ] **P3-07** Alert fusion core
+- [x] **P3-07** Alert fusion core
   - Files: `p3/fusion.py`, `p3/policy.py`, `p3/tests/test_fusion.py`.
   - Behavior: group findings by `(label, track_id)`, merge overlapping windows, then create one `Alert` per group with `t_start/t_end` of the merged window, `track_ids`, `evidence = {"n_findings": n, "sources": [...]}`. Severity from `p3/policy.py` (starting table: `surface_gasping` critical; `bottom_sitting`, `lethargy`, `erratic_swimming`, `white_spots`, `fin_damage`, `fungus_patch` warning; `isolation` info). **Escalation:** a behavior alert and a visual alert on the SAME track with overlapping time raise both to `critical` and add a combined note in the message. Alert confidence = max finding confidence, +0.1 (cap 1.0) when two independent sources agree. Drop alerts with confidence < `ALERT_MIN_CONF` (in `thresholds.py`, start 0.35). Sort: severity desc, confidence desc, then label for stable order. Empty findings give a valid empty Report.
   - Acceptance: unit tests for merge, escalation, threshold drop, ordering, empty input, findings referencing a track that is not in `tracks` (keep the alert, do not crash).
-- [ ] **P3-08** Message text (rule-based, no LLM)
+- [x] **P3-08** Message text (rule-based, no LLM)
   - Files: `p3/messages.py`, test `p3/tests/test_messages.py`.
   - Behavior: `message_for(label, severity, track_ids, t_start, t_end) -> str` using templates, 1 to 2 sentences, includes time range `mm:ss-mm:ss`, a plain description, and one practical suggestion (e.g. check oxygenation/aeration for `surface_gasping`, check water parameters, consider quarantine and ask a vet/aquarium shop). Text must not claim a diagnosis; use "possible". Add a short fixed disclaimer field in `Alert.meta["disclaimer"]`.
   - Acceptance: every label in `core.labels.ALL_LABELS` has a template (test iterates all), no empty strings.
-- [ ] **P3-09** Fusion on seed clips end to end
+- [x] **P3-09** Fusion on seed clips end to end
   - Files: `p3/tests/test_seed_fusion.py`.
   - Behavior: run `BehaviorAnalyzer` (real) + `MockDiseaseClassifier` + `AlertFusion` (real) over all seed clips.
   - Acceptance: alert label sets equal expected `alert_labels`; `mixed_sick_fish` yields a `critical` alert; `normal_baseline` yields zero alerts.

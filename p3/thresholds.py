@@ -20,18 +20,18 @@ SPEED_MEDIAN_WINDOW = 3
 ZONE_TOP = 0.20
 # Lower normalized y-coordinate for the bottom zone.
 ZONE_BOTTOM = 0.80
-# Maximum median speed for bottom-sitting, in normalized units per second.
-SLOW = 0.02
+# Maximum median speed for bottom-sitting, in normalized units per second (seed-calibrated).
+SLOW = 0.04
 # Absolute median-speed threshold for lethargy.
 LETHARGY_ABS = 0.015
-# Relative median-speed threshold for lethargy versus the group.
-LETHARGY_REL = 0.50
+# Relative median-speed threshold for lethargy versus the group (seed-calibrated).
+LETHARGY_REL = 0.40
 # Minimum 90th-percentile speed for erratic swimming.
 FAST = 0.30
 # Minimum heading-change rate for erratic swimming, in radians per second.
 TURNY = 1.00
-# Minimum mean nearest-neighbor distance for isolation.
-ISO_DIST = 0.25
+# Minimum mean nearest-neighbor distance for isolation (seed-calibrated).
+ISO_DIST = 0.38
 # Feature-margin scale used to turn rule evidence into confidence.
 SCORE_MARGIN_SCALE = 0.10
 # Minimum confidence required for an alert to be shown.

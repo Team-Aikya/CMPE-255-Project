@@ -40,7 +40,7 @@ def test_surface_gasping_positive_and_negative() -> None:
 
 def test_bottom_sitting_positive_and_negative() -> None:
     positive = {**BASE, "frac_bottom": 0.8, "median_speed": 0.01}
-    negative = {**BASE, "frac_bottom": 0.8, "median_speed": 0.03}
+    negative = {**BASE, "frac_bottom": 0.8, "median_speed": 0.05}
 
     assert bottom_sitting(positive)[0] is True
     assert bottom_sitting(negative)[0] is False
