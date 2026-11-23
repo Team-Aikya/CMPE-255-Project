@@ -30,7 +30,7 @@
   - Files: `p3/rules.py`, `p3/thresholds.py`, `p3/tests/test_rules.py`.
   - Behavior (starting definitions, calibrate in P3-06): `surface_gasping` = `frac_top >= 0.6` and sustained >= `MIN_DURATION_S`; `bottom_sitting` = `frac_bottom >= 0.7` and `median_speed <= SLOW`; `lethargy` = `median_speed <= LETHARGY_ABS` or `<= LETHARGY_REL * group_median_speed`, and not bottom-sitting; `erratic_swimming` = `p90_speed >= FAST` and `heading_change_rate >= TURNY`; `isolation` = `mean_nn_distance >= ISO_DIST` for >= 60% of time, only when >= 3 tracks. Each rule returns `(fired: bool, score: 0..1, evidence: dict, t_start, t_end)`; score maps the margin over the threshold to 0..1 (never exactly 0 or 1 unless extreme).
   - Acceptance: each rule has a positive and a negative unit test on hand-built tracks.
-- [ ] **P3-05** `BehaviorAnalyzer.run`
+- [x] **P3-05** `BehaviorAnalyzer.run`
   - Files: `p3/behavior.py`.
   - Behavior: compute features, apply all rules, emit `Finding(kind="behavior", label, track_id, confidence=score, t_start, t_end, evidence=<metrics>, source="p3.behavior")`. Merge windows of the same label+track. A label never fires twice for the same track with overlapping windows. Short or empty tracks produce nothing. Never raises (wrap and return `[]`).
   - Acceptance: `STRICT=1 make test-p3` contract part passes.
