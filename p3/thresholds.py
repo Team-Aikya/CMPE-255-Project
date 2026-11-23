@@ -1,0 +1,38 @@
+"""Centralized P3 thresholds.
+
+All behavior and alert thresholds belong in this module so calibration changes
+remain easy to audit. Values are initial starting points for later P3 tasks.
+"""
+
+# Minimum duration for a sustained surface-gasping episode, in seconds.
+MIN_DURATION_S = 2.0
+# Minimum fraction of observed time spent in the surface zone.
+TOP_FRACTION = 0.60
+# Minimum fraction of observed time spent in the bottom zone.
+BOTTOM_FRACTION = 0.70
+# Minimum fraction of observed time isolated from the group.
+ISOLATION_FRACTION = 0.60
+# Minimum number of boxes required for motion features.
+MIN_BOXES = 3
+# Width of the centered moving-median speed smoother.
+SPEED_MEDIAN_WINDOW = 3
+# Upper normalized y-coordinate for the surface zone.
+ZONE_TOP = 0.20
+# Lower normalized y-coordinate for the bottom zone.
+ZONE_BOTTOM = 0.80
+# Maximum median speed for bottom-sitting, in normalized units per second (seed-calibrated).
+SLOW = 0.04
+# Absolute median-speed threshold for lethargy.
+LETHARGY_ABS = 0.015
+# Relative median-speed threshold for lethargy versus the group (seed-calibrated).
+LETHARGY_REL = 0.40
+# Minimum 90th-percentile speed for erratic swimming.
+FAST = 0.30
+# Minimum heading-change rate for erratic swimming, in radians per second.
+TURNY = 1.00
+# Minimum mean nearest-neighbor distance for isolation (seed-calibrated).
+ISO_DIST = 0.38
+# Feature-margin scale used to turn rule evidence into confidence.
+SCORE_MARGIN_SCALE = 0.10
+# Minimum confidence required for an alert to be shown.
+ALERT_MIN_CONF = 0.35
