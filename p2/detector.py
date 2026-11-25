@@ -16,11 +16,11 @@ class Detection(NamedTuple):
 
 
 class FishDetector:
-    """Detect fish using color/saliency plus a slow-learning foreground mask.
+    """Detect fish using color/saliency with a constrained motion fallback.
 
     Color saliency keeps stationary fish from disappearing into a background
-    model.  MOG2 contributes detections for fish whose color differs less from
-    the synthetic baseline and for motion in real clips.
+    model. MOG2 is used only when no color-salient region is present, avoiding
+    the foreground trails that otherwise fragment moving fish.
     """
 
     def __init__(self) -> None:
@@ -61,11 +61,10 @@ class FishDetector:
             motion_mask = (cv2.threshold(fg, 180, 255, cv2.THRESH_BINARY)[1]
                            if self._seen_frame else np.zeros_like(fg))
             self._seen_frame = True
-            # The hue mask is the primary baseline. MOG2 is intentionally not
-            # unioned blindly: moving fish leave a foreground trail, which can
-            # fragment one fish into several false detections. A future
-            # real-video calibration can add a constrained motion branch.
-            mask = color_mask
+            # Do not union masks blindly: moving fish leave a foreground trail,
+            # which can fragment one fish into several false detections. Motion
+            # is a fallback for non-orange fish only when color found nothing.
+            mask = color_mask if cv2.countNonZero(color_mask) >= config.MIN_CONTOUR_AREA else motion_mask
 
             kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (config.MORPH_KERNEL, config.MORPH_KERNEL))
             mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
