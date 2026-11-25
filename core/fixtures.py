@@ -22,6 +22,30 @@ def seed_clips() -> list[Clip]:
     return [synth.clip_from_spec(c["spec"], c["expected"]) for c in load_seed()]
 
 
+REAL_PATH = os.path.join(ROOT, "resources", "benchmark", "real_clips.json")
+
+
+def real_clips(labeled_only: bool = False) -> list[Clip]:
+    """Real video clips listed in resources/benchmark/real_clips.json whose files exist locally (others are
+    skipped silently, videos are not in git). `clip.meta` gets "labeled", "description" and "expected"
+    (None while unlabeled; otherwise {"alert_labels": [...], "normal": bool, "windows": [...]})."""
+    if not os.path.isfile(REAL_PATH):
+        return []
+    from core import video
+    out = []
+    with open(REAL_PATH, "r", encoding="utf-8") as f:
+        entries = json.load(f).get("clips", [])
+    for e in entries:
+        path = os.path.join(ROOT, e["path"])
+        if not os.path.isfile(path) or (labeled_only and not e.get("labeled")):
+            continue
+        clip = video.clip_from_video(path, e["clip_id"])
+        clip.meta = {"expected": e.get("expected"), "labeled": bool(e.get("labeled")), "view": e.get("view", "side"),
+                     "description": e.get("description", "")}
+        out.append(clip)
+    return out
+
+
 def empty_clip() -> Clip:
     """Zero frames. Every stage must return an empty-but-valid result."""
     return Clip(clip_id="empty", source="empty:", fps=5.0, width=320, height=240, n_frames=0)

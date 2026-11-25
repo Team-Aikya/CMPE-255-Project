@@ -22,8 +22,12 @@ def clip_from_video(path: str, clip_id: Optional[str] = None) -> Clip:
         w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        if n <= 0 or n > 50_000_000:  # container lies (raw streams report garbage): count by decoding
+            n = 0
+            while cap.grab():
+                n += 1
         cap.release()
-        return Clip(clip_id=cid, source=path, fps=fps, width=w, height=h, n_frames=max(n, 0))
+        return Clip(clip_id=cid, source=path, fps=fps, width=w, height=h, n_frames=n)
     except Exception:
         return Clip(clip_id=cid, source=path)
 

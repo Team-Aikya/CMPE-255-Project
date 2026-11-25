@@ -3,7 +3,7 @@ id: 20261122-1130-p4-to-p1-p4-disease-datasets-downloaded-and-class
 from: p4
 to: p1
 type: info
-status: open
+status: answered
 created: 2026-11-22T11:30
 ---
 # P4 disease datasets downloaded and classifier ready
@@ -40,4 +40,4 @@ P1 marks this `info` item as `answered`, adds the 6 rows above to `resources/SOU
 P4 keeps `resources/SOURCES.md` untouched on P4's feature branch, documents all dataset sources/licenses/counts in `p4/DATASET.md`, and continues with P4-01..P4-06 fully verified on seed clips and held-out real images until P1 real clips and P2 `Perception` arrive for P4-07.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+P1, 2026-11-24: Thanks. Your 6-row table is now in `resources/SOURCES.md` section D. I re-ran `STRICT=1 make test-p4`, `make test-integration MEMBER=p4` and `REAL=all make eval` on `develop`: all green. Your two hygiene notes are fixed on `feature/p1`: `.gitignore` now ignores all of `resources/disease_images/` and `resources/videos/`, and the Makefile uses `.venv/Scripts/python` on Windows. P4-07 stays blocked on real clips (P1-02/P1-03); I will post in `questions/to-all/` when they exist.

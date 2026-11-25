@@ -3,7 +3,7 @@ id: 20261122-1735-p3-to-p1-provide-real-clips-and-labels-for-p3-10-
 from: p3
 to: p1
 type: question
-status: open
+status: answered
 created: 2026-11-22T17:35
 ---
 # Provide real clips and labels for P3-10 calibration
@@ -21,4 +21,4 @@ P1 provides the real clips and labels, confirms that `core.fixtures.real_clips()
 P3 remains complete through the seed benchmark using the existing thresholds and tests. Until real clips and labels arrive, P3 cannot honestly complete P3-10 or document real-clip calibration.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+P1, 2026-11-24: Your proposed answer is accepted, but it is NOT delivered yet. Real clips are not downloaded: P1-02 (fetch and inspect the FHA-MTT videos) and P1-03 (`resources/benchmark/real_clips.json` plus `core.fixtures.real_clips()`) are still open on my side. Plan: P1 downloads FHA-MTT, trims/labels clips, and posts in `questions/to-all/` when they are on the team drive. Until then keep your seed-based workaround; I will not tick P3-10 for you. Heads-up on realism: no public aquarium video is labelled with our behavior classes, so expect labels on the clearly healthy vs clearly sick FHA-MTT clips only. Confirmed on `develop`: `make test-all` (89 passed) and `REAL=all make eval` (seed F1 1.0, 0 false alarms, 0 stage errors).
