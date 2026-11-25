@@ -41,11 +41,29 @@ def main():
             false_alarm_clips += bool(got)
         errors += len(rep.errors)
         rows.append((clip.clip_id, sorted(exp), sorted(got), round(dt_s, 2), len(rep.errors)))
+    # Real clips: alerts are always listed; they are only SCORED when a human labeled the clip.
+    real_rows, real_counts = [], [0, 0, 0]
+    for clip in fixtures.real_clips():
+        t0 = time.perf_counter()
+        rep = pipe.analyze(clip)
+        dt_s = time.perf_counter() - t0
+        got = {a.label for a in rep.alerts}
+        exp = clip.meta.get("expected")
+        if clip.meta.get("labeled") and exp:
+            e = set(exp["alert_labels"])
+            real_counts[0] += len(got & e)
+            real_counts[1] += len(got - e)
+            real_counts[2] += len(e - got)
+        errors += len(rep.errors)
+        real_rows.append((clip.clip_id, "unlabeled" if not clip.meta.get("labeled") else sorted(exp["alert_labels"]),
+                          sorted(got), round(dt_s, 1), round(clip.duration / dt_s, 2) if dt_s else 0, len(rep.errors)))
     tp, fp, fn = (sum(c[i] for c in counts.values()) for i in range(3))
     micro = prf(tp, fp, fn)
     per_label = {l: prf(*c) for l, c in counts.items()}
     result = {"modes": reg.modes(), "micro_precision_recall_f1": micro, "per_label_prf": per_label,
               "false_alarm_rate_on_normal_clips": (false_alarm_clips / normal_clips) if normal_clips else None,
+              "real_clips": [dict(zip(("clip", "expected", "got", "seconds", "video_s_per_wall_s", "errors"), r)) for r in real_rows],
+              "real_micro_precision_recall_f1": prf(*real_counts) if any(real_counts) else None,
               "stage_errors": errors, "clips": [dict(zip(("clip", "expected", "got", "seconds", "errors"), r)) for r in rows]}
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
     json.dump(result, open(os.path.join(ROOT, "data", "scorecard.json"), "w"), indent=1)
@@ -55,6 +73,12 @@ def main():
     md += [f"| {l} | {p} | {r} | {f} |" for l, (p, r, f) in per_label.items()]
     md += ["", "| clip | expected | got | sec | errors |", "|---|---|---|---|---|"]
     md += [f"| {c} | {', '.join(e) or '-'} | {', '.join(g) or '-'} | {s} | {er} |" for c, e, g, s, er in rows]
+    if real_rows:
+        md += ["", "## Real clips (unlabeled clips are listed, never scored)",
+               f"scored micro P/R/F1 on labeled real clips: {result['real_micro_precision_recall_f1']}", "",
+               "| clip | expected | got | sec | video s / wall s | errors |", "|---|---|---|---|---|---|"]
+        md += [f"| {c} | {e if isinstance(e, str) else (', '.join(e) or '-')} | {', '.join(g) or '-'} | {s} | {sp} | {er} |"
+               for c, e, g, s, sp, er in real_rows]
     open(os.path.join(ROOT, "data", "scorecard.md"), "w").write("\n".join(md) + "\n")
     print("\n".join(md))
     print(f"\nwrote data/scorecard.md and data/scorecard.json")

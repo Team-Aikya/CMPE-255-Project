@@ -31,6 +31,8 @@ resources/**/*.mp4
 resources/**/*.avi
 resources/**/*.mov
 resources/**/*.mkv
+resources/disease_images/
+resources/videos/
 resources/**/*.zip
 resources/**/*.rar
 resources/videos/**/extracted/

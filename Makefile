@@ -1,7 +1,11 @@
 # All commands run from the repo root. Owner: P1 (do not edit; send a question).
 SYS_PY ?= $(shell command -v python3.11 || command -v python3.12 || command -v python3.13 || command -v python3)
 VENV   ?= .venv
+ifeq ($(OS),Windows_NT)
+PY     := $(VENV)/Scripts/python
+else
 PY     := $(VENV)/bin/python
+endif
 MEMBER ?= p1
 
 .PHONY: setup test-harness test-p1 test-p2 test-p3 test-p4 test-integration test-all eval fixtures questions clean
