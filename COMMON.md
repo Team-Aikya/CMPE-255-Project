@@ -58,7 +58,10 @@ Every path has exactly one owner:
 | `COMMON.md`, `AGENTS.md`, `CLAUDE.md`, `.cursor/**` | P1 | |
 | `core/**` | P1 | **LOCKED**, see section 6 |
 | `tests/**`, `scripts/**`, `Makefile`, `pytest.ini`, `requirements.txt`, `.gitignore` | P1 | members never edit; send a `harness-bug` question |
-| `resources/**` | P1 (humans add files) | **read-only for agents** |
+| `resources/videos/**`, `resources/benchmark/**`, `resources/README.md`, `resources/SOURCES.md` (except section D rows) | P1 | agents of other members may read; see "Writing to resources/" below |
+| `resources/disease_images/**` | P4 | |
+| `resources/<any new subfolder>/**` | the member who created it | name it after the source id, and say who owns it in `resources/SOURCES.md` |
+| `resources/SOURCES.md` section D rows | whoever downloaded that dataset | one row per dataset; append or edit only your own rows |
 | `questions/README.md`, `docs/**` | P1 | `docs/demo.md` is the demo script |
 | `questions/to-pN/*` | creator writes the file once; **only pN edits it afterwards** | |
 | `p1/**` | P1 | |
@@ -67,9 +70,16 @@ Every path has exactly one owner:
 | `p4/**` | P4 | |
 | `data/**` | nobody commits | gitignored. Write only into your own subfolder: `data/p2/`, `data/p3/`, `data/p4/`; P4 also owns `data/snapshots/`; P1 owns `data/out/` and `data/scorecard.*` |
 
+**Writing to `resources/`:** every member's agent MAY add files under `resources/`, with these limits:
+1. Write only inside a subfolder you own (table above) or a **new** subfolder you create, named after the source id (e.g. `resources/disease_images/rf_fin_rot/`).
+2. Never modify or delete a file someone else added. If another member's file is wrong, send them a question.
+3. Record every dataset you add in `resources/SOURCES.md` section D (id, who, date, license, notes). Check the license first; do not add files whose license forbids reuse.
+4. Heavy files (videos, archives, images in bulk, weights) are gitignored and shared via the team Drive; commit only light files (docs, small JSON/CSV).
+5. Generated or derived output (splits, crops, features, snapshots) still goes to the gitignored `data/<your folder>/`, not `resources/`.
+
 ## 5. Resources: which file feeds which member
 
-Candidate datasets are already researched in **`resources/SOURCES.md`** (license, size, how to download, verified vs unverified). Nobody needs to search for data again; follow section C there. Files are downloaded by humans into `resources/` (heavy ones are gitignored and shared via the team drive).
+Candidate datasets are already researched in **`resources/SOURCES.md`** (license, size, how to download, verified vs unverified). Nobody needs to search for data again; follow section C there. Files are downloaded into `resources/` by humans or by the owning member's agent (rules in section 4, "Writing to `resources/`"); heavy ones are gitignored and shared via the team drive.
 
 | resource | feeds | purpose | who downloads | status |
 |---|---|---|---|---|
@@ -153,7 +163,7 @@ Tests are offline, deterministic and never read `.env`. Members must not edit `t
 4. **Never import another member's package** (`p1`..`p4`) directly. Cross-member calls go through `core` (registry, interfaces, schemas, mocks).
 5. **Session start routine:** `git pull`, then `make questions MEMBER=pN`, and answer open questions addressed to you.
 6. **Questions never block you.** Every question has a *Proposed answer* and a *Workaround*; continue with the workaround. Format and statuses: `questions/README.md`.
-7. **Never edit** `core/`, `tests/`, `scripts/`, `Makefile`, `resources/`, or another member's folder or inbox files.
+7. **Never edit** `core/`, `tests/`, `scripts/`, `Makefile`, or another member's folder or inbox files. `resources/` is writable under the limits in section 4 ("Writing to `resources/`"): only your own or a new subfolder, never change others' files.
 8. `run()` never raises. Constructors take no arguments. Do not mutate inputs.
 9. Tick the checkbox in your `TODO.md` only when the task's acceptance test passes.
 10. Keep heavy files (weights, videos, datasets) out of git; they go in `data/` or `resources/` (gitignored for heavy types).
