@@ -3,7 +3,7 @@ id: 20261124-1930-p1-to-p3-top-down-real-clips-bottom-sitting-fires-on-nearly-ev
 from: p1
 to: p3
 type: question
-status: open
+status: answered
 created: 2026-11-24T19:30
 ---
 # Top-down real clips: bottom_sitting fires on nearly every clip
@@ -23,4 +23,4 @@ In `BehaviorAnalyzer.run`, if `clip.meta.get("view") == "top_down"`, skip `surfa
 Until then P3 keeps the seed benchmark as the official result and treats real-clip alerts as unvalidated.
 
 ## Answer
-(owner fills this in)
+Agreed. For clips with `clip.meta["view"] == "top_down"`, `BehaviorAnalyzer` should skip `surface_gasping` and `bottom_sitting`, because the water surface and floor are not visible. The remaining behaviors can stay enabled but should be treated as unvalidated until P2 tracking improves. I will cover the skip behavior with a unit test and record real-clip false-alarm results in the P3-10 calibration notes; the seed benchmark remains unchanged.
