@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Any
 
 from core.schemas import Box, FishTrack
 from p2 import config
@@ -43,22 +42,21 @@ class FishTracker:
         self.min_track_len = max(1, int(min_track_len))
         self._states: list[_State] = []
         self._next_id = 1
-        self._step: int | None = None
+        self._frames: list[tuple[int, float]] = []
 
     def update(self, detections: list[Detection], frame_idx: int, t: float) -> None:
         try:
             dets = list(detections or [])
             frame_idx = int(frame_idx)
             t = float(t)
-            if self._step is None:
-                self._step = max(1, frame_idx) if frame_idx > 0 else 1
-            elif frame_idx > 0:
-                self._step = min(self._step, max(1, frame_idx - max((s.last_frame for s in self._states), default=0)))
-
+            if self._frames and frame_idx <= self._frames[-1][0]:
+                return
+            self._frames.append((frame_idx, t))
             active = [s for s in self._states if not s.closed]
-            candidates: list[tuple[float, int, int]] = []
+            costs: list[list[float]] = []
             for si, state in enumerate(active):
                 if state.last is None:
+                    costs.append([1e6] * len(dets))
                     continue
                 gap = max(1, frame_idx - state.last_frame)
                 px, py = _center(state.last)
@@ -67,19 +65,38 @@ class FishTracker:
                                  state.last.x2 + state.velocity[0] * gap,
                                  state.last.y2 + state.velocity[1] * gap,
                                  state.last.conf)
-                for di, det in enumerate(dets):
+                row: list[float] = []
+                for det in dets:
                     dx, dy = _center(det)
                     dc = math.hypot(dx - (px + state.velocity[0] * gap), dy - (py + state.velocity[1] * gap))
                     iou = _iou(pred, det)
                     if iou >= config.MIN_ASSOC_IOU or dc <= config.MAX_ASSOC_DISTANCE:
-                        score = (1.0 - iou) + dc
-                        candidates.append((score, si, di))
-            candidates.sort()
+                        row.append(config.ASSOC_IOU_WEIGHT * (1.0 - iou) + dc)
+                    else:
+                        row.append(1e6)
+                costs.append(row)
             used_states: set[int] = set()
             used_dets: set[int] = set()
-            for _, si, di in candidates:
-                if si in used_states or di in used_dets:
-                    continue
+            assignments: list[tuple[int, int]] = []
+            if active and dets:
+                try:
+                    import numpy as np
+                    from scipy.optimize import linear_sum_assignment
+                    matrix = np.asarray(costs, dtype=float)
+                    state_ids, det_ids = linear_sum_assignment(matrix)
+                    assignments = [(int(si), int(di)) for si, di in zip(state_ids, det_ids)
+                                   if matrix[si, di] < 1e6]
+                except Exception:
+                    # Keep P2 usable in minimal installations without SciPy.
+                    candidates = sorted((costs[si][di], si, di)
+                                        for si in range(len(active)) for di in range(len(dets))
+                                        if costs[si][di] < 1e6)
+                    for _, si, di in candidates:
+                        if si not in used_states and di not in used_dets:
+                            assignments.append((si, di))
+                            used_states.add(si)
+                            used_dets.add(di)
+            for si, di in assignments:
                 state, det = active[si], dets[di]
                 self._append(state, det, frame_idx, t)
                 used_states.add(si)
@@ -87,7 +104,7 @@ class FishTracker:
 
             for si, state in enumerate(active):
                 if si not in used_states:
-                    state.missed += max(1, frame_idx - state.last_frame) if state.last_frame >= 0 else 1
+                    state.missed += 1
                     if state.missed > self.max_gap:
                         state.closed = True
 
@@ -128,12 +145,15 @@ class FishTracker:
         for a, b in zip(boxes, boxes[1:]):
             result.append(a)
             gap = b.frame_idx - a.frame_idx
-            if gap > 1 and gap <= self.max_gap:
-                for j in range(1, gap):
+            missing = [(idx, timestamp) for idx, timestamp in self._frames
+                       if a.frame_idx < idx < b.frame_idx]
+            if len(missing) <= self.max_gap:
+                for idx, timestamp in missing:
+                    j = idx - a.frame_idx
                     u = j / gap
                     result.append(Box(
-                        frame_idx=a.frame_idx + j,
-                        t=a.t + u * (b.t - a.t),
+                        frame_idx=idx,
+                        t=timestamp,
                         x1=a.x1 + u * (b.x1 - a.x1), y1=a.y1 + u * (b.y1 - a.y1),
                         x2=a.x2 + u * (b.x2 - a.x2), y2=a.y2 + u * (b.y2 - a.y2),
                         conf=min(a.conf, b.conf)))

@@ -3,7 +3,7 @@ id: 20261124-1930-p1-to-p2-real-clips-tracker-finds-3-to-45-tracks-for-about-15-
 from: p1
 to: p2
 type: question
-status: open
+status: answered
 created: 2026-11-24T19:30
 ---
 # Real clips exist now: tracker finds 3 to 45 tracks for about 15 fish
@@ -23,4 +23,12 @@ Add a dark-on-light path to the detector (adaptive threshold or darkness salienc
 P1 keeps the clips unlabeled and does not score tracking on them. Seed-benchmark results stay the official P2 numbers until P2-06 is done.
 
 ## Answer
-(owner fills this in)
+P2 added a dark-on-light local-contrast path for the top-down FHA-MTT footage,
+kept the stationary-fish color path, and added a regression test for dark fish
+on a pale tub. The full integrated suite passes (96 tests), including all real
+stages with zero errors on the 10 real clips. The clips are now present. P1's
+earlier 3–45 track range on the first four clips is 28, 29, 30 and 24 with
+the current code; all 10 produce 21–30 tracks. Run `python -m
+p2.eval_tracking` for per-clip numbers in `data/p2/tracking.md`. These clips
+are unlabeled, so counts alone are not detection accuracy. See `p2/LIMITS.md`
+for three visual inspections and remaining crowding and ID failures.

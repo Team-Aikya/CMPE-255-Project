@@ -16,11 +16,11 @@ class Detection(NamedTuple):
 
 
 class FishDetector:
-    """Detect fish using color/saliency with a constrained motion fallback.
+    """Detect fish using color/darkness saliency with motion fallback.
 
-    Color saliency keeps stationary fish from disappearing into a background
-    model. MOG2 is used only when no color-salient region is present, avoiding
-    the foreground trails that otherwise fragment moving fish.
+    Color and dark-on-light saliency keep stationary fish from disappearing
+    into a background model. MOG2 is used only when neither saliency path finds
+    a region, avoiding the foreground trails that otherwise fragment fish.
     """
 
     def __init__(self) -> None:
@@ -49,9 +49,16 @@ class FishDetector:
             # hues while requiring saturation so blue/green backgrounds drop out.
             orange = cv2.inRange(hsv, np.array([0, config.MIN_SATURATION, config.MIN_VALUE], np.uint8),
                                  np.array([35, 255, 255], np.uint8))
-            # Keep the baseline hue-bounded: a broad "bright saturated" mask
-            # would classify blue/green aquarium backgrounds as one giant fish.
-            color_mask = orange
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            # FHA-MTT clips are dark fish in a pale tub, unlike the orange
+            # synthetic cartoons. Use local contrast so a dark corner/shadow
+            # does not become a full-frame foreground object.
+            background = cv2.GaussianBlur(gray, (0, 0), 9)
+            dark_contrast = background.astype(np.int16) - gray.astype(np.int16)
+            dark_mask = np.where(
+                (gray <= config.MAX_DARK_VALUE) & (dark_contrast >= config.MIN_DARK_CONTRAST),
+                255, 0).astype(np.uint8)
+            color_mask = cv2.bitwise_or(orange, dark_mask)
 
             if self._bg is None:
                 self._bg = cv2.createBackgroundSubtractorMOG2(history=300, varThreshold=32, detectShadows=False)
@@ -61,9 +68,8 @@ class FishDetector:
             motion_mask = (cv2.threshold(fg, 180, 255, cv2.THRESH_BINARY)[1]
                            if self._seen_frame else np.zeros_like(fg))
             self._seen_frame = True
-            # Do not union masks blindly: moving fish leave a foreground trail,
-            # which can fragment one fish into several false detections. Motion
-            # is a fallback for non-orange fish only when color found nothing.
+            # Do not union motion blindly: moving fish leave a foreground
+            # trail, which can fragment one fish into several false detections.
             mask = color_mask if cv2.countNonZero(color_mask) >= config.MIN_CONTOUR_AREA else motion_mask
 
             kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (config.MORPH_KERNEL, config.MORPH_KERNEL))
@@ -79,6 +85,8 @@ class FishDetector:
                     continue
                 x, y, bw, bh = cv2.boundingRect(contour)
                 if bw < 2 or bh < 2:
+                    continue
+                if max(bw, bh) < config.MIN_FISH_MAJOR_PX or bw * bh < config.MIN_FISH_BOX_AREA:
                     continue
                 aspect = bw / float(max(bh, 1))
                 if not (config.MIN_ASPECT <= aspect <= config.MAX_ASPECT):

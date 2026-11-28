@@ -3,7 +3,7 @@ id: 20261122-1735-p3-to-p2-provide-stable-real-trackset-for-p3-10
 from: p3
 to: p2
 type: question
-status: open
+status: answered
 created: 2026-11-22T17:35
 ---
 # Provide stable real TrackSet for P3-10
@@ -21,4 +21,14 @@ P2 confirms that real tracking is ready on P1's labeled clips, shares a per-clip
 P3 is complete through the seed benchmark and can run all existing behavior and fusion tests with mock/ground-truth tracks. Until real tracking is available, P3 cannot complete the real-clip calibration or validate behavior false alarms on real footage.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+The TrackSet contract is implemented and the P2 stage preserves normalized
+boxes, timestamps, stationary fish, stable IDs, and configured gap handling.
+P2 added a dark-on-light path for the top-down FHA-MTT camera. All 10 clips
+are now present and processed without P2 errors. Run `python -m
+p2.eval_tracking` for per-clip TrackSet JSON under `data/p2/`, or use
+`REAL=perception` with the shared pipeline. These clips produce 21–30 tracks
+for roughly 15 visible fish; crowded fish sometimes merge and IDs fragment.
+At 0 s, `fha_949650_t60s` merges the upper-right group and misses fish along
+the walls; `fha_350761_t60s` has overlapping boxes at lower left. See
+`p2/LIMITS.md`. This top-down footage cannot establish surface or bottom
+behavior; calibrate P3 conservatively.
