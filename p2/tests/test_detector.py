@@ -30,3 +30,10 @@ def test_detector_finds_dark_fish_on_light_background():
     assert best.x1 < 0.5 < best.x2
     assert best.y1 < 0.5 < best.y2
 
+
+def test_detector_ignores_empty_portrait_tub_across_frames():
+    frame = np.full((320, 240, 3), 235, dtype=np.uint8)
+    detector = FishDetector()
+    for _ in range(20):
+        assert detector.detect(frame) == []
+

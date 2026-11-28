@@ -27,7 +27,7 @@ P2 added a dark-on-light local-contrast path for the top-down FHA-MTT footage,
 kept the stationary-fish color path, and added a regression test for dark fish
 on a pale tub. The full integrated suite passes (96 tests), including all real
 stages with zero errors on the 10 real clips. The clips are now present. P1's
-earlier 3–45 track range on the first four clips is 27, 30, 28 and 27 with
+earlier 3–45 track range on the first four clips is 28, 29, 30 and 24 with
 the current code; all 10 produce 21–30 tracks. Run `python -m
 p2.eval_tracking` for per-clip numbers in `data/p2/tracking.md`. These clips
 are unlabeled, so counts alone are not detection accuracy. See `p2/LIMITS.md`

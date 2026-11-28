@@ -27,7 +27,7 @@ MIN_DARK_CONTRAST = 25
 MORPH_KERNEL = 3
 
 # Association thresholds in normalized image coordinates.
-MAX_ASSOC_DISTANCE = 0.30
+MAX_ASSOC_DISTANCE = 0.20
 MIN_ASSOC_IOU = 0.03
 ASSOC_IOU_WEIGHT = 2.0  # favor box overlap when nearby fish cross
 

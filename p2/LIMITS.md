@@ -26,8 +26,9 @@ Known risks to check on real clips:
   `data/p2/fha_350761_t60s_checked.jpg`.
 - Full-clip track counts range from 21 to 30 for roughly 15 visible fish;
   these include ID fragmentation and cannot be interpreted as fish counts.
-- The seed benchmark records 21 ID switches across 10 clips (mean 2.1),
-  narrowly above the P2-04 target of at most 2 per clip.
+- The seed benchmark records 16 ID switches across 10 clips (mean 1.6),
+  within the P2-04 target of at most 2 per clip. Nine of ten seed clips
+  have a track count within one of ground truth.
 - The real clips are unlabeled. We measured robustness and visual examples,
   not real-video detection recall or disease/behavior accuracy.
 
