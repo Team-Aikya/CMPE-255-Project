@@ -86,6 +86,8 @@ class FishDetector:
                 x, y, bw, bh = cv2.boundingRect(contour)
                 if bw < 2 or bh < 2:
                     continue
+                if max(bw, bh) < config.MIN_FISH_MAJOR_PX or bw * bh < config.MIN_FISH_BOX_AREA:
+                    continue
                 aspect = bw / float(max(bh, 1))
                 if not (config.MIN_ASPECT <= aspect <= config.MAX_ASPECT):
                     continue

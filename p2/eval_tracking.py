@@ -89,6 +89,7 @@ def main():
     speed_spec = dict(fixtures.seed_clips()[0].meta["spec"])
     speed_spec["clip_id"] = "p2_speed_60s"
     speed_spec["duration_s"] = 60
+    speed_spec["width"], speed_spec["height"] = 640, 480
     speed_clip = synth.clip_from_spec(speed_spec)
     speed_stage = Perception()
     started = time.perf_counter()
@@ -107,6 +108,16 @@ def main():
              f"- 60-second synthetic benchmark: {speed_factor:.2f} video-seconds/wall-second ({processed} sampled frames in {wall_s:.2f}s)",
              "", "| clip | predicted tracks | GT tracks | mean track length | ID switches | fragmentation |", "|---|---:|---:|---:|---:|---:|"]
     lines += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]:.1f} | {r[4]['id_switches']} | {r[4]['fragmentation']} |" for r in rows]
+    import json
+    lines += ["", "## Real clips (unlabeled; counts are not accuracy scores)"]
+    for clip in fixtures.real_clips():
+        started = time.perf_counter()
+        tracks = stage.run(clip)
+        elapsed = time.perf_counter() - started
+        mean = sum(len(tr.boxes) for tr in tracks.tracks) / max(1, len(tracks.tracks))
+        lines.append(f"- {clip.clip_id}: {len(tracks.tracks)} tracks; mean length {mean:.1f} boxes; {elapsed:.2f}s; error={tracks.meta.get('error')}")
+        with open(os.path.join(ROOT, 'data', 'p2', clip.clip_id + '.json'), 'w') as output:
+            json.dump(tracks.to_dict(), output)
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))

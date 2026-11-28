@@ -25,10 +25,10 @@ P1 keeps the clips unlabeled and does not score tracking on them. Seed-benchmark
 ## Answer
 P2 added a dark-on-light local-contrast path for the top-down FHA-MTT footage,
 kept the stationary-fish color path, and added a regression test for dark fish
-on a pale tub. The full integrated suite passes (94 tests), including all real
-stage seed evaluation with zero stage errors. The actual heavy clips are not
-present in this checkout, so the reported 3-to-45 real-track counts and
-before/after real-video track summary cannot yet be reproduced here. Once
-`resources/videos/fha_mtt/clips/*.mp4` is restored from the team Drive, run
-`REAL=perception make eval` and `python -m p2.eval_tracking` and append the
-per-clip counts to `data/p2/tracking.md`.
+on a pale tub. The full integrated suite passes (96 tests), including all real
+stages with zero errors on the 10 real clips. The clips are now present. P1's
+earlier 3–45 track range on the first four clips is 27, 30, 28 and 27 with
+the current code; all 10 produce 21–30 tracks. Run `python -m
+p2.eval_tracking` for per-clip numbers in `data/p2/tracking.md`. These clips
+are unlabeled, so counts alone are not detection accuracy. See `p2/LIMITS.md`
+for three visual inspections and remaining crowding and ID failures.

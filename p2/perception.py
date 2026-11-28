@@ -17,6 +17,7 @@ class Perception(PerceptionInterface):
     def run(self, clip: Clip) -> TrackSet:
         base_meta = {"detector": "classical", "stride": 1, "n_frames_processed": 0}
         try:
+            self.detector = FishDetector()  # Background state belongs to one clip.
             stride = stride_for(clip, config.TARGET_FPS)
             base_meta["stride"] = stride
             tracker = FishTracker(max_gap=config.MAX_GAP, min_track_len=config.MIN_TRACK_LEN)

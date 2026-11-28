@@ -15,6 +15,8 @@ MAX_GAP = 5
 # Detector thresholds.  The synthetic fixtures use orange fish on a blue tank
 # background; the saliency branch is intentionally conservative for real clips.
 MIN_CONTOUR_AREA = 18
+MIN_FISH_MAJOR_PX = 18  # at MAX_SIDE; reject persistent tiny tub marks
+MIN_FISH_BOX_AREA = 100
 MAX_CONTOUR_AREA_FRAC = 0.18
 MIN_ASPECT = 0.35
 MAX_ASPECT = 8.0
@@ -27,4 +29,5 @@ MORPH_KERNEL = 3
 # Association thresholds in normalized image coordinates.
 MAX_ASSOC_DISTANCE = 0.30
 MIN_ASSOC_IOU = 0.03
+ASSOC_IOU_WEIGHT = 2.0  # favor box overlap when nearby fish cross
 
