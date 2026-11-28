@@ -19,3 +19,16 @@ def test_tracker_drops_short_tracks():
     tracker.update([], 1, 0.2)
     assert tracker.finish() == []
 
+
+def test_tracker_handles_multiple_fish_with_global_assignment():
+    tracker = FishTracker(max_gap=2, min_track_len=3)
+    for frame in range(5):
+        tracker.update([
+            Detection(.10 + frame * .01, .10, .20 + frame * .01, .20, .9),
+            Detection(.70 - frame * .01, .70, .80 - frame * .01, .80, .9),
+        ], frame, frame / 5)
+    tracks = tracker.finish()
+    assert len(tracks) == 2
+    assert {track.track_id for track in tracks} == {1, 2}
+    assert all(len(track.boxes) == 5 for track in tracks)
+

@@ -56,9 +56,10 @@ class FishTracker:
                 self._step = min(self._step, max(1, frame_idx - max((s.last_frame for s in self._states), default=0)))
 
             active = [s for s in self._states if not s.closed]
-            candidates: list[tuple[float, int, int]] = []
+            costs: list[list[float]] = []
             for si, state in enumerate(active):
                 if state.last is None:
+                    costs.append([1e6] * len(dets))
                     continue
                 gap = max(1, frame_idx - state.last_frame)
                 px, py = _center(state.last)
@@ -67,19 +68,38 @@ class FishTracker:
                                  state.last.x2 + state.velocity[0] * gap,
                                  state.last.y2 + state.velocity[1] * gap,
                                  state.last.conf)
-                for di, det in enumerate(dets):
+                row: list[float] = []
+                for det in dets:
                     dx, dy = _center(det)
                     dc = math.hypot(dx - (px + state.velocity[0] * gap), dy - (py + state.velocity[1] * gap))
                     iou = _iou(pred, det)
                     if iou >= config.MIN_ASSOC_IOU or dc <= config.MAX_ASSOC_DISTANCE:
-                        score = (1.0 - iou) + dc
-                        candidates.append((score, si, di))
-            candidates.sort()
+                        row.append((1.0 - iou) + dc)
+                    else:
+                        row.append(1e6)
+                costs.append(row)
             used_states: set[int] = set()
             used_dets: set[int] = set()
-            for _, si, di in candidates:
-                if si in used_states or di in used_dets:
-                    continue
+            assignments: list[tuple[int, int]] = []
+            if active and dets:
+                try:
+                    import numpy as np
+                    from scipy.optimize import linear_sum_assignment
+                    matrix = np.asarray(costs, dtype=float)
+                    state_ids, det_ids = linear_sum_assignment(matrix)
+                    assignments = [(int(si), int(di)) for si, di in zip(state_ids, det_ids)
+                                   if matrix[si, di] < 1e6]
+                except Exception:
+                    # Keep P2 usable in minimal installations without SciPy.
+                    candidates = sorted((costs[si][di], si, di)
+                                        for si in range(len(active)) for di in range(len(dets))
+                                        if costs[si][di] < 1e6)
+                    for _, si, di in candidates:
+                        if si not in used_states and di not in used_dets:
+                            assignments.append((si, di))
+                            used_states.add(si)
+                            used_dets.add(di)
+            for si, di in assignments:
                 state, det = active[si], dets[di]
                 self._append(state, det, frame_idx, t)
                 used_states.add(si)
