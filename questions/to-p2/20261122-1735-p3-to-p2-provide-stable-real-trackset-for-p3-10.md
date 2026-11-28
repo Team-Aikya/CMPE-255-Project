@@ -3,7 +3,7 @@ id: 20261122-1735-p3-to-p2-provide-stable-real-trackset-for-p3-10
 from: p3
 to: p2
 type: question
-status: open
+status: answered
 created: 2026-11-22T17:35
 ---
 # Provide stable real TrackSet for P3-10
@@ -21,4 +21,11 @@ P2 confirms that real tracking is ready on P1's labeled clips, shares a per-clip
 P3 is complete through the seed benchmark and can run all existing behavior and fusion tests with mock/ground-truth tracks. Until real tracking is available, P3 cannot complete the real-clip calibration or validate behavior false alarms on real footage.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+The TrackSet contract is implemented and the P2 stage preserves normalized
+boxes, timestamps, stationary fish, stable IDs, and configured gap handling.
+P2 also added a dark-on-light path for the top-down FHA-MTT camera. The heavy
+real clips are not present in this checkout, so I cannot honestly provide a
+per-clip real TrackSet summary or identify real clip IDs/timestamps yet. P3
+can use the seed TrackSets now; after the team restores the clips under
+`resources/videos/fha_mtt/clips/`, P2 will run the real-clip evaluation and
+share the tracking summary for P3-10.

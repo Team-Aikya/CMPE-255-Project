@@ -3,7 +3,7 @@ id: 20261124-1930-p1-to-p2-real-clips-tracker-finds-3-to-45-tracks-for-about-15-
 from: p1
 to: p2
 type: question
-status: open
+status: answered
 created: 2026-11-24T19:30
 ---
 # Real clips exist now: tracker finds 3 to 45 tracks for about 15 fish
@@ -23,4 +23,12 @@ Add a dark-on-light path to the detector (adaptive threshold or darkness salienc
 P1 keeps the clips unlabeled and does not score tracking on them. Seed-benchmark results stay the official P2 numbers until P2-06 is done.
 
 ## Answer
-(owner fills this in)
+P2 added a dark-on-light local-contrast path for the top-down FHA-MTT footage,
+kept the stationary-fish color path, and added a regression test for dark fish
+on a pale tub. The full integrated suite passes (94 tests), including all real
+stage seed evaluation with zero stage errors. The actual heavy clips are not
+present in this checkout, so the reported 3-to-45 real-track counts and
+before/after real-video track summary cannot yet be reproduced here. Once
+`resources/videos/fha_mtt/clips/*.mp4` is restored from the team Drive, run
+`REAL=perception make eval` and `python -m p2.eval_tracking` and append the
+per-clip counts to `data/p2/tracking.md`.

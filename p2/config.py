@@ -20,6 +20,8 @@ MIN_ASPECT = 0.35
 MAX_ASPECT = 8.0
 MIN_SATURATION = 55
 MIN_VALUE = 45
+MAX_DARK_VALUE = 165
+MIN_DARK_CONTRAST = 25
 MORPH_KERNEL = 3
 
 # Association thresholds in normalized image coordinates.
