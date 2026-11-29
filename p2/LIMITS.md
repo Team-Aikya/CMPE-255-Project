@@ -17,6 +17,8 @@ Known risks to check on real clips:
 - Very small, distant, or heavily occluded fish may be filtered by area.
 - Abrupt camera motion or lighting changes can temporarily disturb MOG2.
 - Long occlusions can end a track and cause a new ID after the gap limit.
+  Ambiguous merged boxes are withheld from both tracks; positions inside the
+  short gap are interpolated at reduced confidence and may be inaccurate.
 - The seed cartoons are much cleaner than real aquarium footage; seed scores do
   not represent real-world accuracy.
 - FHA-MTT top-down clips have been checked. On `fha_949650_t60s` at 0 s, the
@@ -30,10 +32,10 @@ Known risks to check on real clips:
 - On `fha_350761_t60s` at 0 s, several crowded fish at lower left get
   overlapping boxes and one at upper right is missed. Screenshot:
   `data/p2/fha_350761_t60s_current.jpg`.
-- Full-clip track counts range from 15 to 29 for roughly 15 visible fish;
+- Full-clip track counts range from 16 to 30 for roughly 15 visible fish;
   these include ID fragmentation and cannot be interpreted as fish counts.
-- The seed benchmark records 17 ID switches across 10 clips (mean 1.7),
-  within the P2-04 target of at most 2 per clip. Nine of ten seed clips
+- The seed benchmark records 11 ID switches across 10 clips (mean 1.1),
+  within the P2-04 target of at most 2 per clip. All ten seed clips
   have a track count within one of ground truth.
 - The ten real clips are unlabeled. The separate FHA-MTT `pose_label` folder
   is not present in this checkout, and its source-frame to crop mapping has

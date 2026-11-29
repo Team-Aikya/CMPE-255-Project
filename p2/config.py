@@ -39,4 +39,7 @@ SPLIT_BOX_PAD = 2
 MAX_ASSOC_DISTANCE = 0.20
 MIN_ASSOC_IOU = 0.03
 ASSOC_IOU_WEIGHT = 2.0  # favor box overlap when nearby fish cross
+AMBIGUOUS_AREA_RATIO = 1.4  # merged box must exceed a usual track box
+AMBIGUOUS_MARGIN = 0.02  # allow small detector error around predicted centers
+INTERPOLATED_CONF_SCALE = 0.5  # predicted gap boxes are weaker than detections
 
