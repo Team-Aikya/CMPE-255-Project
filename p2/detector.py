@@ -33,6 +33,42 @@ class FishDetector:
         y1, y2 = sorted((max(0, y1), min(h, y2)))
         return Detection(x1 / w, y1 / h, x2 / w, y2 / h, max(0.0, min(1.0, float(conf))))
 
+    def _split_dark_cluster(self, contour: Any, gray: Any, typical_area: float,
+                            conf: float) -> list[Detection]:
+        """Split a merged contour only when two distinct dark fish cores exist."""
+        import cv2
+        import numpy as np
+
+        area = float(cv2.contourArea(contour))
+        if area < max(config.SPLIT_MIN_AREA, typical_area * config.SPLIT_AREA_RATIO):
+            return []
+        hull_area = float(cv2.contourArea(cv2.convexHull(contour)))
+        if hull_area <= 0 or area / hull_area > config.SPLIT_MAX_SOLIDITY:
+            return []
+        x, y, bw, bh = cv2.boundingRect(contour)
+        roi_mask = np.zeros((bh, bw), dtype=np.uint8)
+        cv2.drawContours(roi_mask, [contour], -1, 255, -1, offset=(-x, -y))
+        core = np.where((roi_mask > 0) &
+                        (gray[y:y + bh, x:x + bw] <= config.SPLIT_DARK_CORE_MAX),
+                        255, 0).astype(np.uint8)
+        _, _, stats, _ = cv2.connectedComponentsWithStats(core)
+        parts = [s for s in stats[1:] if s[cv2.CC_STAT_AREA] >= config.SPLIT_CORE_MIN_AREA]
+        if len(parts) != 2:
+            return []
+        h, w = gray.shape
+        detections: list[Detection] = []
+        for sx, sy, sw, sh, _ in parts:
+            pad = config.SPLIT_BOX_PAD
+            x1, y1 = max(x, x + int(sx) - pad), max(y, y + int(sy) - pad)
+            x2 = min(x + bw, x + int(sx + sw) + pad)
+            y2 = min(y + bh, y + int(sy + sh) + pad)
+            if (max(x2 - x1, y2 - y1) < config.MIN_FISH_MAJOR_PX or
+                    (x2 - x1) * (y2 - y1) < config.MIN_FISH_BOX_AREA):
+                return []
+            detections.append(self._clamp_detection(x1, y1, x2, y2, w, h,
+                                                      min(conf, 0.60)))
+        return detections
+
     def detect(self, frame: Any) -> list[Detection]:
         try:
             import cv2
@@ -79,6 +115,10 @@ class FishDetector:
 
             out: list[Detection] = []
             max_area = h * w * config.MAX_CONTOUR_AREA_FRAC
+            fish_areas = [float(cv2.contourArea(c)) for c in contours
+                          if cv2.contourArea(c) >= config.MIN_FISH_BOX_AREA and
+                          max(cv2.boundingRect(c)[2:]) >= config.MIN_FISH_MAJOR_PX]
+            typical_area = float(np.median(fish_areas)) if fish_areas else 0.0
             for contour in contours:
                 area = float(cv2.contourArea(contour))
                 if area < config.MIN_CONTOUR_AREA or area > max_area:
@@ -94,6 +134,10 @@ class FishDetector:
                 roi = hsv[y:y + bh, x:x + bw]
                 sat_ratio = float((roi[:, :, 1] >= config.MIN_SATURATION).mean()) if roi.size else 0.0
                 conf = min(0.99, 0.35 + 0.45 * sat_ratio + 0.20 * min(area / max(config.MIN_CONTOUR_AREA * 20, 1), 1.0))
+                split = self._split_dark_cluster(contour, gray, typical_area, conf)
+                if split:
+                    out.extend(split)
+                    continue
                 out.append(self._clamp_detection(x, y, x + bw, y + bh, w, h, conf))
 
             # Remove nested/duplicate detections from the OR mask.

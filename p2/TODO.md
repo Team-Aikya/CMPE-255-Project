@@ -17,7 +17,7 @@
 ## Tasks (in dependency order)
 - [x] **P2-01** Skeleton class (do this first, merge early so others can switch to real)
   - Files: `p2/perception.py`, `p2/config.py`, `p2/tests/test_perception_contract.py`.
-  - Behavior: `Perception.run` returns `TrackSet(clip_id=clip.clip_id)` empty for now; `p2/config.py` holds every threshold in one dict-like module (`TARGET_FPS=5`, `MAX_SIDE=640`, `MIN_TRACK_LEN=5`, `MAX_GAP=5`, ...).
+  - Behavior: `Perception.run` returns `TrackSet(clip_id=clip.clip_id)` empty for now; `p2/config.py` holds every threshold in one dict-like module (`TARGET_FPS=5`, `MAX_SIDE=640`, `MIN_TRACK_LEN=5`, `MAX_GAP=8`, ...).
   - Acceptance: `make test-p2` passes (no skips); `make test-integration MEMBER=p2` green.
 - [x] **P2-02** Frame sampling and preprocessing
   - Files: `p2/preprocess.py`, test `p2/tests/test_preprocess.py`.
