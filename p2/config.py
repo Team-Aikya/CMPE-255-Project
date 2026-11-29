@@ -10,7 +10,7 @@ MAX_SIDE = 640
 # Minimum number of processed detections required to keep a track.
 MIN_TRACK_LEN = 15
 # Maximum number of processed-frame steps a track may be missed.
-MAX_GAP = 5
+MAX_GAP = 8
 
 # Detector thresholds.  The synthetic fixtures use orange fish on a blue tank
 # background; the saliency branch is intentionally conservative for real clips.
@@ -25,6 +25,15 @@ MIN_VALUE = 45
 MAX_DARK_VALUE = 165
 MIN_DARK_CONTRAST = 25
 MORPH_KERNEL = 3
+
+# Split only unusually large, concave dark contours with two separate dark
+# cores. This is deliberately conservative: one core is not evidence of two fish.
+SPLIT_MIN_AREA = 300
+SPLIT_AREA_RATIO = 1.7
+SPLIT_MAX_SOLIDITY = 0.55
+SPLIT_DARK_CORE_MAX = 55
+SPLIT_CORE_MIN_AREA = 20
+SPLIT_BOX_PAD = 2
 
 # Association thresholds in normalized image coordinates.
 MAX_ASSOC_DISTANCE = 0.20

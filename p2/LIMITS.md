@@ -2,6 +2,8 @@
 
 The current detector is an offline classical baseline. It combines HSV color
 saliency with a constrained slow-learning MOG2 fallback and a contour filter.
+It splits a large concave dark contour only when two separate dark cores are
+visible; fully overlapping fish can still remain in one box.
 It is not a trained fish detector and should not be treated as production-grade.
 
 Known risks to check on real clips:
@@ -9,28 +11,34 @@ Known risks to check on real clips:
 - Fish whose color is close to the water/background can be missed.
 - Strong reflections, glare, bubbles, plants, or decorations can create false
   detections.
-- Fish that overlap can be merged into one contour and may receive one ID.
+- Fish that overlap without separable dark cores can be merged into one contour
+  and may receive one ID. Bright patches or shadows can also make an apparent
+  second core, so split boxes are lower confidence.
 - Very small, distant, or heavily occluded fish may be filtered by area.
 - Abrupt camera motion or lighting changes can temporarily disturb MOG2.
 - Long occlusions can end a track and cause a new ID after the gap limit.
 - The seed cartoons are much cleaner than real aquarium footage; seed scores do
   not represent real-world accuracy.
 - FHA-MTT top-down clips have been checked. On `fha_949650_t60s` at 0 s, the
-  upper-right cluster is one box around multiple fish; the fish near the left
-  center and right edge lack boxes. Screenshot: `data/p2/fha_949650_t60s_checked.jpg`.
+  upper-right cluster now separates into two boxes, but another overlap there
+  and fish along the walls still lack reliable boxes. Screenshots:
+  `data/p2/fha_949650_t60s_checked.jpg` (earlier unsplit result) and
+  `data/p2/fha_949650_t60s_current.jpg` (current result).
 - On `fha_949650_t900s` at 0 s, the upper-right cluster merges several fish
   and several fish along both tub walls lack boxes. Screenshot:
-  `data/p2/fha_949650_t900s_checked.jpg`.
+  `data/p2/fha_949650_t900s_current.jpg`.
 - On `fha_350761_t60s` at 0 s, several crowded fish at lower left get
   overlapping boxes and one at upper right is missed. Screenshot:
-  `data/p2/fha_350761_t60s_checked.jpg`.
-- Full-clip track counts range from 21 to 30 for roughly 15 visible fish;
+  `data/p2/fha_350761_t60s_current.jpg`.
+- Full-clip track counts range from 15 to 29 for roughly 15 visible fish;
   these include ID fragmentation and cannot be interpreted as fish counts.
-- The seed benchmark records 16 ID switches across 10 clips (mean 1.6),
+- The seed benchmark records 17 ID switches across 10 clips (mean 1.7),
   within the P2-04 target of at most 2 per clip. Nine of ten seed clips
   have a track count within one of ground truth.
-- The real clips are unlabeled. We measured robustness and visual examples,
-  not real-video detection recall or disease/behavior accuracy.
+- The ten real clips are unlabeled. The separate FHA-MTT `pose_label` folder
+  is not present in this checkout, and its source-frame to crop mapping has
+  not been verified. We measured robustness and visual examples, not real-video
+  detection recall, ID accuracy, or disease/behavior accuracy.
 
 P3 and P4 can consume the `TrackSet` through `REAL=perception` and the shared
 pipeline. Per-clip outputs are generated in `data/p2/<clip_id>.json` by

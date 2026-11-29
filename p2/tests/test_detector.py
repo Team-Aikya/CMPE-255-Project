@@ -37,3 +37,15 @@ def test_detector_ignores_empty_portrait_tub_across_frames():
     for _ in range(20):
         assert detector.detect(frame) == []
 
+
+def test_detector_splits_concave_cluster_with_two_dark_cores():
+    frame = np.full((240, 320, 3), 235, dtype=np.uint8)
+    cv2.ellipse(frame, (100, 95), (36, 10), 25, 0, 360, (42, 42, 42), -1)
+    cv2.ellipse(frame, (140, 140), (36, 10), -25, 0, 360, (42, 42, 42), -1)
+    cv2.line(frame, (113, 100), (152, 138), (105, 105, 105), 4)
+    cv2.ellipse(frame, (260, 190), (36, 10), 0, 0, 360, (42, 42, 42), -1)
+    cv2.ellipse(frame, (260, 45), (36, 10), 0, 0, 360, (42, 42, 42), -1)
+    detections = FishDetector().detect(frame)
+    assert len(detections) == 4
+    assert sum(d.x1 < 0.55 and d.y1 < 0.7 for d in detections) == 2
+

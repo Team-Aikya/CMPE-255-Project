@@ -13,6 +13,6 @@ regression test for dark fish on a pale tub. The integrated test suite passes.
 The ten heavy video clips are present in P2's local checkout under
 `resources/videos/fha_mtt/clips/` and were evaluated with zero stage errors.
 They remain gitignored, so each teammate must obtain them separately.
-The clips are unlabeled; measured track counts are 21–30 IDs per clip for
+The clips are unlabeled; measured track counts are 15–29 IDs per clip for
 roughly 15 visible fish. See `p2/HANDOFF.md` for integration steps and
 `p2/LIMITS.md` for observed tracking failures.

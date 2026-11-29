@@ -2,14 +2,14 @@
 
 ## Status
 
-P2 code is merged into `develop` through PR #5. It provides the real perception stage used by the shared pipeline. P3 and P4 can integrate against it now. This document describes the current handoff; `p2/TODO.md` defines P2 scope, and `p2/LIMITS.md` records observed failures.
+P2 code is integrated into `develop`. It provides the real perception stage used by the shared pipeline. P3 and P4 can integrate against it now. This document describes the current handoff; `p2/TODO.md` defines P2 scope, and `p2/LIMITS.md` records observed failures.
 
 ## What P2 provides
 
 - Registry entry: `REAL=perception` (or `REAL=p2`) loads `p2.perception.Perception`. `REAL=all` loads all real stages.
 - Entry point: `Perception().run(clip: core.schemas.Clip) -> core.schemas.TrackSet`. The constructor takes no arguments. The pipeline calls this stage before P3 behavior and P4 disease analysis.
 - `TrackSet.clip_id` matches the input clip. Each `FishTrack` has a unique integer `track_id` and boxes sorted by strictly increasing `frame_idx`. Box coordinates and confidence are in `[0, 1]`; time `t` is in seconds, and `frame_idx` refers to the original video. `TrackSet.meta` includes `detector`, `stride`, and `n_frames_processed`.
-- Fish are detected from color or local dark contrast, including stationary fish. A motion fallback helps when color/contrast does not. The tracker associates detections across sampled frames and interpolates short gaps on that sampled frame grid. It does not fill long gaps or guarantee a permanent ID through crowding or occlusion.
+- Fish are detected from color or local dark contrast, including stationary fish. A motion fallback helps when color/contrast does not. Large concave dark contours are split only when two separate dark cores are visible. The tracker associates detections across sampled frames and interpolates gaps of up to eight processed frames on that sampled frame grid. It does not fill longer gaps or guarantee a permanent ID through crowding or occlusion.
 - Invalid or missing clips return a valid empty `TrackSet`; a caught stage error is recorded in `TrackSet.meta["error"]`.
 
 ## How to use it
@@ -39,8 +39,14 @@ REAL=all make eval
 - **P4:** Pass the same `TrackSet` to `DiseaseClassifier.run(clip, tracks)`. Use normalized boxes and `Box.conf`; `core.video.crop_box` handles cropping. Overlapping fish can be inside one box, and missed body parts can make a crop weak evidence. Inspect snapshots before interpreting real visual findings.
 - **P1:** The registry and pipeline already consume P2 without a direct import from another member package. P1 can render boxes and run `REAL=all make eval`. Real clip alerts are listed but cannot be scored against disease or behavior truth because the footage is unlabeled.
 
+The current combined evaluation still emits `surface_gasping` and `bottom_sitting`
+on top-down clips and emits `fin_damage` through P4's baseline when model
+weights are absent. P3 owns the view-aware behavior fix; P4 owns the visual
+false-alarm check. Those alerts are not evidence of illness in these unlabeled
+clips and are not P2 tracking acceptance results.
+
 ## Validation and limits
 
-At the P2 merge, `STRICT=1 make test-p2` passed 13 tests, P2 integration passed 11, and `make test-all` passed 96. `REAL=perception make eval` and `REAL=all make eval` processed all ten local real clips with zero stage errors. On ten labeled synthetic seed clips, P2 measured 0.960 precision, 0.834 recall, 16 ID switches total (1.6 per clip), and track counts within one of ground truth on nine clips. The 60-second synthetic speed check processed 300 sampled frames in 1.30 seconds on the measured machine.
+With the current P2 code, `STRICT=1 make test-p2` passed 14 tests, P2 integration passed 11, and `make test-all` passed 98. `REAL=all make eval` processed all ten local real clips with zero stage errors. On ten labeled synthetic seed clips, P2 measured 0.959 precision, 0.843 recall, 17 ID switches total (1.7 per clip), and track counts within one of ground truth on nine clips. The 60-second synthetic speed check processed 300 sampled frames in about 1.3 seconds on the measured machine.
 
-The real clips have about 15 visible fish each but produce 21–30 track IDs per clip. This is ID fragmentation, **not** an estimate of fish count. Real clips lack fish-level labels, so real detection recall, ID accuracy, and downstream alert accuracy are unknown. See `p2/LIMITS.md` for the three visually checked frames and specific failures. P2 does not own behavior rules, disease classification, alert fusion, or the scorecard.
+The first four real clips originally produced 45, 3, 5, and 9 track IDs. Before this latest P2 tuning they produced 28, 29, 30, and 24; they now produce 26, 29, 29, and 27. Across all ten current clips, outputs range from 15–29 track IDs for about 15 visible fish each. These are **not** fish counts or real tracking accuracy scores. The clips lack fish-level labels, and the separate `resources/videos/fha_mtt/extracted/FHA-MTT_data/pose_label/` folder is not present locally, so no labeled recall check was possible. See `p2/LIMITS.md` for the visually checked frames and remaining failures. P2 does not own behavior rules, disease classification, alert fusion, or the scorecard.
