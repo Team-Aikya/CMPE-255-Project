@@ -10,6 +10,9 @@ created: 2026-11-28
 
 P2 added a dark-on-light detector path for the top-down FHA-MTT view and a
 regression test for dark fish on a pale tub. The integrated test suite passes.
-The heavy video clips are not present in this checkout, so real-video tracking
-metrics remain pending until the team restores them under
-`resources/videos/fha_mtt/clips/`.
+The ten heavy video clips are present in P2's local checkout under
+`resources/videos/fha_mtt/clips/` and were evaluated with zero stage errors.
+They remain gitignored, so each teammate must obtain them separately.
+The clips are unlabeled; measured track counts are 21–30 IDs per clip for
+roughly 15 visible fish. See `p2/HANDOFF.md` for integration steps and
+`p2/LIMITS.md` for observed tracking failures.
