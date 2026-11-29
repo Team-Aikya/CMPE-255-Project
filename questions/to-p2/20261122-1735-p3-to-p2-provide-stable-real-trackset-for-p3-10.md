@@ -26,7 +26,7 @@ boxes, timestamps, stationary fish, stable IDs, and configured gap handling.
 P2 added a dark-on-light path for the top-down FHA-MTT camera. All 10 clips
 are now present and processed without P2 errors. Run `python -m
 p2.eval_tracking` for per-clip TrackSet JSON under `data/p2/`, or use
-`REAL=perception` with the shared pipeline. These clips produce 15–29 tracks
+`REAL=perception` with the shared pipeline. These clips produce 16–30 tracks
 for roughly 15 visible fish; crowded fish sometimes merge and IDs fragment.
 At 0 s, `fha_949650_t60s` splits one upper-right clump but still misses fish along
 the walls; `fha_350761_t60s` has overlapping boxes at lower left. See

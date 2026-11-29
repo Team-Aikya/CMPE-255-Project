@@ -25,12 +25,13 @@ P1 keeps the clips unlabeled and does not score tracking on them. Seed-benchmark
 ## Answer
 P2 added a dark-on-light local-contrast path for the top-down FHA-MTT footage,
 kept the stationary-fish color path, and added a regression test for dark fish
-on a pale tub. The full integrated suite passes (98 tests), including all real
+on a pale tub. The full integrated suite passes (99 tests), including all real
 stages with zero errors on the 10 real clips. The clips are now present. P1's
-earlier 3–45 track range on the first four clips is 26, 29, 29 and 27 with
-the current code; all 10 produce 15–29 tracks. A conservative two-core split
-handles separable dark clumps, and eight processed-frame gap tolerance reduces
-fragmented tracks. Run `python -m
+earlier 3–45 track range on the first four clips is 28, 26, 28 and 26 with
+the current code; all 10 produce 16–30 tracks. A conservative two-core split
+handles separable dark clumps, and the tracker withholds ambiguous merged
+boxes instead of assigning one fish's ID to another. Eight processed-frame
+gap tolerance reduces fragmentation. Run `python -m
 p2.eval_tracking` for per-clip numbers in `data/p2/tracking.md`. These clips
 are unlabeled, and the separate `pose_label` folder is not present locally, so
 counts alone are not detection accuracy. See `p2/LIMITS.md`

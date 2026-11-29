@@ -24,6 +24,28 @@ def test_tracker_keeps_id_and_interpolates_short_gap():
     assert len(tracks) == 1
     assert tracks[0].track_id == 1
     assert [b.frame_idx for b in tracks[0].boxes] == [0, 1, 2]
+    assert tracks[0].boxes[1].conf < tracks[0].boxes[0].conf
+    assert tracks[0].boxes[1].conf < tracks[0].boxes[2].conf
+
+
+def test_two_fish_keep_ids_across_merged_detection():
+    tracker = FishTracker(max_gap=8, min_track_len=1)
+    for frame in range(17):
+        left = .12 + .045 * frame
+        right = .88 - .045 * frame
+        if 7 <= frame <= 9:
+            detections = [Detection(.45, .4, .55, .5, .55)]
+        else:
+            detections = [
+                Detection(left - .03, .4, left + .03, .5, .9),
+                Detection(right - .03, .4, right + .03, .5, .9),
+            ]
+        tracker.update(detections, frame, frame / 5)
+    tracks = tracker.finish()
+    assert len(tracks) == 2
+    assert all(len(track.boxes) == 17 for track in tracks)
+    assert tracks[0].boxes[0].cx < tracks[1].boxes[0].cx
+    assert tracks[0].boxes[-1].cx > tracks[1].boxes[-1].cx
 
 
 def test_tracker_drops_short_tracks():

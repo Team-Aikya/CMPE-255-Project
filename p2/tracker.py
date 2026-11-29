@@ -44,6 +44,32 @@ class FishTracker:
         self._next_id = 1
         self._frames: list[tuple[int, float]] = []
 
+    @staticmethod
+    def _ambiguous_merged_box(det: Detection, active: list[_State], frame_idx: int) -> bool:
+        """Do not give one crowded detection to either of two predicted fish."""
+        if len(active) < 2:
+            return False
+        areas = [(s.last.x2 - s.last.x1) * (s.last.y2 - s.last.y1)
+                 for s in active if s.last is not None and s.missed <= 1]
+        if not areas or (det.x2 - det.x1) * (det.y2 - det.y1) < \
+                config.AMBIGUOUS_AREA_RATIO * sorted(areas)[len(areas) // 2]:
+            return False
+        inside = 0
+        margin = config.AMBIGUOUS_MARGIN
+        for state in active:
+            if state.last is None:
+                continue
+            gap = max(1, frame_idx - state.last_frame)
+            cx, cy = _center(state.last)
+            px = cx + state.velocity[0] * gap
+            py = cy + state.velocity[1] * gap
+            if det.x1 - margin <= px <= det.x2 + margin and \
+                    det.y1 - margin <= py <= det.y2 + margin:
+                inside += 1
+                if inside >= 2:
+                    return True
+        return False
+
     def update(self, detections: list[Detection], frame_idx: int, t: float) -> None:
         try:
             dets = list(detections or [])
@@ -53,6 +79,7 @@ class FishTracker:
                 return
             self._frames.append((frame_idx, t))
             active = [s for s in self._states if not s.closed]
+            dets = [det for det in dets if not self._ambiguous_merged_box(det, active, frame_idx)]
             costs: list[list[float]] = []
             for si, state in enumerate(active):
                 if state.last is None:
@@ -156,7 +183,7 @@ class FishTracker:
                         t=timestamp,
                         x1=a.x1 + u * (b.x1 - a.x1), y1=a.y1 + u * (b.y1 - a.y1),
                         x2=a.x2 + u * (b.x2 - a.x2), y2=a.y2 + u * (b.y2 - a.y2),
-                        conf=min(a.conf, b.conf)))
+                        conf=min(a.conf, b.conf) * config.INTERPOLATED_CONF_SCALE))
         result.append(boxes[-1])
         return result
 
