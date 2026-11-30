@@ -15,6 +15,7 @@ Can you mark at least 2 to 3 real clips as healthy (`labeled: true`, `expected.n
 - P3-10 (`p3/TODO.md`): "tune thresholds to reduce false alarms on healthy clips". The earlier P3 question (`questions/to-p1/20261122-1735-p3-to-p1-provide-real-clips-and-labels-for-p3-10-.md`) got the clips, but all 10 are `labeled: false`.
 - `resources/SOURCES.md` says FHA-MTT has no per-file healthy/diseased labels, so the P1-03 plan of taking the split from the dataset does not work.
 - P3 now skips `surface_gasping` and `bottom_sitting` on `view: top_down` clips (PR #9). With real P2 perception, the remaining behaviors give `lethargy` on 10/10 clips (59 findings) and `isolation` on 4/10 (5 findings). Numbers are in `p3/CALIBRATION.md`. Without a healthy reference, we cannot say whether these are false alarms.
+- A visual check of the six motionless lethargy tracks found real fish resting against the tub wall. Resting is likely normal for these carp, so many lethargy alerts may be false alarms. Healthy labels would confirm it.
 
 ## Proposed answer
 Either or both:

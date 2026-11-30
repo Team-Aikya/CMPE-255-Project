@@ -58,6 +58,14 @@ only because they sat in an image-edge band. They are mostly long tracks (median
 range 3.4 to 29.8 s) with median speed about 0.010 against a group median of about 0.028
 normalized units/s; 58 of 59 hit the absolute threshold `LETHARGY_ABS = 0.015`.
 
+**Visual check (2026-11-29).** Six lethargy tracks have median speed exactly 0, all near a
+frame corner (`fha_949650_t60s` tracks 23 and 24, `fha_949650_t900s` 28, `fha_350761_t900s` 1
+and 17, `fha_152227_t60s` 2). Frames from the middle of each track show **real fish resting
+along the tub wall**, not clutter. Track 23 boxes two fish together and track 28 covers only
+part of a fish, both known P2 limits (`p2/LIMITS.md`). So at least some of these lethargy alerts are
+probably healthy carp resting, which points to the current `LETHARGY_ABS` being too
+sensitive for this footage. That is the reason to tune once healthy labels exist.
+
 **Status: unvalidated.** The clips are unlabeled (`resources/benchmark/real_clips.json`),
 and P2 still reports 16 to 30 tracks for about 15 fish (`p2/LIMITS.md`), so we cannot tell
 real lethargy from resting fish, tracker fragments, or static false detections.
@@ -68,4 +76,7 @@ right or wrong.
 
 - Tune `LETHARGY_ABS` / `LETHARGY_REL` and `ISO_DIST` for false alarms once P1 labels a
   few real clips and P2 tracking stabilizes.
-- Tolerate ID flicker: merge findings of tracks that overlap in time and space.
+- Tolerate ID flicker: merge findings of tracks that overlap in time and space. P2 notes that
+  tracks can end and restart with a new ID after occlusion (`p2/HANDOFF.md`).
+- Use `Box.conf`: P2 gives interpolated (not directly detected) boxes reduced confidence, but
+  P3 features currently treat every box the same.
