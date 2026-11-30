@@ -15,6 +15,7 @@ from core.schemas import Clip, Finding, Report, TrackSet
 class Pipeline:
     def __init__(self, registry: Optional[Registry] = None):
         self.registry = registry or Registry()
+        self.last_tracks: Optional[TrackSet] = None  # tracks of the latest analyze() (renderer / UI read it)
 
     def analyze(self, clip: Clip) -> Report:
         errors: list[str] = []
@@ -34,6 +35,7 @@ class Pipeline:
         if not isinstance(tracks, TrackSet):
             errors.append(f"perception: returned {type(tracks).__name__}, expected TrackSet")
             tracks = TrackSet(clip_id=clip.clip_id)
+        self.last_tracks = tracks
         findings: list[Finding] = []
         for stage in ("behavior", "disease"):
             out = call(stage, [], clip, tracks)

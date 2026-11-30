@@ -1,2 +1,2 @@
-# P1 extras only. Add the UI library when you start P1-06.
-# streamlit>=1.35
+# P1 extras only
+streamlit>=1.35
