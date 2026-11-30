@@ -57,19 +57,27 @@ def surface_gasping(features: Mapping[str, Any]) -> RuleResult:
     frac_top = _number(features, "frac_top")
     duration_s = max(_number(features, "duration_s"), _window(features)[1] - _window(features)[0])
     top_duration_s = max(frac_top, 0.0) * duration_s
+    median_speed = max(_number(features, "median_speed"), 0.0)
     evidence = {
         "frac_top": frac_top,
         "top_duration_s": top_duration_s,
         "duration_s": duration_s,
         "frac_top_threshold": T.TOP_FRACTION,
         "duration_threshold_s": T.MIN_DURATION_S,
+        "median_speed": median_speed,
+        "gasp_max_speed": T.GASP_MAX_SPEED,
     }
-    fired = frac_top >= T.TOP_FRACTION and top_duration_s >= T.MIN_DURATION_S
+    fired = (
+        frac_top >= T.TOP_FRACTION
+        and top_duration_s >= T.MIN_DURATION_S
+        and median_speed <= T.GASP_MAX_SPEED
+    )
     if not fired:
         return _negative(features, evidence)
     score = _score_all(
         (frac_top - T.TOP_FRACTION, 1.0 - T.TOP_FRACTION),
         (top_duration_s - T.MIN_DURATION_S, T.MIN_DURATION_S),
+        (T.GASP_MAX_SPEED - median_speed, T.GASP_MAX_SPEED),
     )
     start, end = _window(features)
     return True, score, evidence, start, end
@@ -79,18 +87,22 @@ def bottom_sitting(features: Mapping[str, Any]) -> RuleResult:
     """Fire when a fish is mostly at the bottom and moving slowly."""
     frac_bottom = _number(features, "frac_bottom")
     median_speed = max(_number(features, "median_speed"), 0.0)
+    p90_speed = max(_number(features, "p90_speed"), 0.0)
     evidence = {
         "frac_bottom": frac_bottom,
         "median_speed": median_speed,
+        "p90_speed": p90_speed,
         "frac_bottom_threshold": T.BOTTOM_FRACTION,
         "slow_threshold": T.SLOW,
+        "slow_p90_threshold": T.SLOW_P90,
     }
-    fired = frac_bottom >= T.BOTTOM_FRACTION and median_speed <= T.SLOW
+    fired = frac_bottom >= T.BOTTOM_FRACTION and median_speed <= T.SLOW and p90_speed <= T.SLOW_P90
     if not fired:
         return _negative(features, evidence)
     score = _score_all(
         (frac_bottom - T.BOTTOM_FRACTION, 1.0 - T.BOTTOM_FRACTION),
         (T.SLOW - median_speed, T.SLOW),
+        (T.SLOW_P90 - p90_speed, T.SLOW_P90),
     )
     start, end = _window(features)
     return True, score, evidence, start, end
@@ -110,6 +122,8 @@ def lethargy(features: Mapping[str, Any], group_median_speed: float | None = Non
             group_median_speed = 0.0
     group_median_speed = max(group_median_speed, 0.0)
     relative_threshold = T.LETHARGY_REL * group_median_speed
+    p90_speed = max(_number(features, "p90_speed"), 0.0)
+    no_bursts = p90_speed <= T.SLOW_P90
     absolute_hit = median_speed <= T.LETHARGY_ABS
     relative_hit = group_median_speed > 0.0 and median_speed <= relative_threshold
     # In a depthless (e.g. top-down) view the surface/bottom zones say nothing,
@@ -123,11 +137,13 @@ def lethargy(features: Mapping[str, Any], group_median_speed: float | None = Non
         "group_median_speed": group_median_speed,
         "absolute_threshold": T.LETHARGY_ABS,
         "relative_threshold": relative_threshold,
+        "p90_speed": p90_speed,
+        "slow_p90_threshold": T.SLOW_P90,
         "bottom_sitting": bottom_hit,
         "surface_gasping": surface_hit,
         "isolation": isolation_hit,
     }
-    if bottom_hit or surface_hit or isolation_hit or not (absolute_hit or relative_hit):
+    if bottom_hit or surface_hit or isolation_hit or not no_bursts or not (absolute_hit or relative_hit):
         return _negative(features, evidence)
 
     margins: list[tuple[float, float]] = []
@@ -143,19 +159,28 @@ def erratic_swimming(features: Mapping[str, Any]) -> RuleResult:
     """Fire for fast movement with frequent heading changes."""
     p90_speed = max(_number(features, "p90_speed"), 0.0)
     heading_change_rate = max(_number(features, "heading_change_rate"), 0.0)
+    # Older/hand-built feature dicts may lack the per-step turn; then only the rate is checked.
+    has_turn_step = "mean_turn_per_step" in features
+    turn_per_step = max(_number(features, "mean_turn_per_step"), 0.0)
     evidence = {
         "p90_speed": p90_speed,
         "heading_change_rate": heading_change_rate,
+        "mean_turn_per_step": turn_per_step if has_turn_step else None,
         "fast_threshold": T.FAST,
         "turny_threshold": T.TURNY,
+        "turn_per_step_threshold": T.ERRATIC_TURN_PER_STEP,
     }
-    fired = p90_speed >= T.FAST and heading_change_rate >= T.TURNY
+    turn_step_ok = not has_turn_step or turn_per_step >= T.ERRATIC_TURN_PER_STEP
+    fired = p90_speed >= T.FAST and heading_change_rate >= T.TURNY and turn_step_ok
     if not fired:
         return _negative(features, evidence)
-    score = _score_all(
+    margins = [
         (p90_speed - T.FAST, T.FAST),
         (heading_change_rate - T.TURNY, T.TURNY),
-    )
+    ]
+    if has_turn_step:
+        margins.append((turn_per_step - T.ERRATIC_TURN_PER_STEP, T.ERRATIC_TURN_PER_STEP))
+    score = _score_all(*margins)
     start, end = _window(features)
     return True, score, evidence, start, end
 

@@ -26,7 +26,7 @@ def _track(track_id: int, centers: list[tuple[float, float]]) -> FishTrack:
 def test_behavior_analyzer_emits_scored_surface_finding() -> None:
     tracks = TrackSet(
         clip_id=CLIP.clip_id,
-        tracks=[_track(7, [(0.4, 0.1)] * 6)],
+        tracks=[_track(7, [(0.4, 0.1)] * 10)],
     )
 
     findings = BehaviorAnalyzer().run(CLIP, tracks)
@@ -39,7 +39,7 @@ def test_behavior_analyzer_emits_scored_surface_finding() -> None:
     assert all(finding.source == "p3.behavior" for finding in findings)
     assert all(0.0 <= finding.confidence <= 1.0 for finding in findings)
     assert surface[0].t_start == 0.0
-    assert surface[0].t_end == 5.0
+    assert surface[0].t_end == 9.0
     assert "frac_top" in surface[0].evidence
 
 
