@@ -76,6 +76,18 @@ def test_ui_smoke_with_mocks():
     at_mod = pytest.importorskip("streamlit.testing.v1")
     at = at_mod.AppTest.from_file(os.path.join(ROOT, "p1", "app.py"), default_timeout=60).run()
     assert not at.exception
-    at.button[0].click().run()
+    at.toggle(key="use_mock").set_value(True).run()
+    at.selectbox(key="sample").set_value("seed: mixed_sick_fish").run()
+    at.button(key="analyze_sample").click().run()
     assert not at.exception
-    assert any("alert" in s.value for s in at.subheader)
+    assert any("possible issue" in e.value for e in list(at.warning) + list(at.error))
+
+
+def test_ui_helpers_plain_language():
+    from p1 import ui_text
+    assert ui_text.pretty("surface_gasping") == "Surface gasping" and ui_text.clock(75) == "1:15"
+    assert ui_text.verdict(Report("c"))[0] == "success"
+    rep = Report("c", alerts=[_alert("critical", [2]), _alert("info", [])])
+    assert ui_text.verdict(rep) == ("error", "2 possible issues found")
+    cards = ui_text.alert_cards(rep)
+    assert cards[0]["title"] == "Surface gasping (fish 2)" and cards[0]["tag"] == "Needs attention soon"
