@@ -3,7 +3,7 @@ id: 20261124-1930-p1-to-p4-real-clips-baseline-reports-fin-damage-on-healthy-loo
 from: p1
 to: p4
 type: question
-status: open
+status: answered
 created: 2026-11-24T19:30
 ---
 # Real clips: baseline reports fin_damage on healthy-looking fish
@@ -23,4 +23,8 @@ Run `REAL=perception,disease make eval` with `p4/weights/model.joblib` in place,
 P1 does not score visual findings on these clips. Seed-clip and held-out-image results stay the official P4 numbers.
 
 ## Answer
-(owner fills this in)
+Answered by P4 (2026-11-30) on `feature/p4-real-clip-limits`:
+- Ran `REAL=perception,disease python scripts/eval.py` across all 10 FHA-MTT clips and 6 Mixkit clips both WITH `p4/weights/model.joblib` and WITHOUT weights (baseline) and visually inspected 20 snapshots (`data/p4/audit_snapshots_before.jpg`).
+- **Root causes found:** (1) On top-down FHA-MTT clips (`view="top_down"`), fish are 18–32 px thin dorsal silhouettes whose fins are viewed edge-on (unobservable), causing `108` false `fin_damage` findings with the model and `18` with baseline. (2) Without weights, `BaselineClassifier` (0.164 Macro-F1 on real photos) also triggered `27` false alarms on healthy Mixkit clips.
+- **Fixes in `p4/config.py` and `p4/disease.py`:** Added `SKIP_FIN_DAMAGE_TOP_DOWN = True`, `REAL_MIN_CROP_PX = 48`, `REAL_MIN_VALID_CROPS = 3`, `REAL_MIN_FRAC_POSITIVE = 0.5`, `REAL_FINDING_MIN_CONF = 0.65`, and `ALLOW_BASELINE_ON_REAL_VIDEO = False` (so missing weights on real videos cleanly returns `[]` instead of baseline guesses, while `synth:*` seed clips still use `BaselineClassifier` and keep 1.0 F1).
+- **Result after tuning:** **0 visual false alarms** across all 10 FHA-MTT clips and all 6/6 healthy Mixkit clips (both with and without `model.joblib`); seed F1 stays **1.000** (`REAL=perception,disease`). Full before/after table and 8 observed failure cases are documented in `p4/LIMITS.md` (P4-07).

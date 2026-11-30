@@ -3,7 +3,7 @@ id: 20261130-1058-p3-to-p4-mixkit-visual-false-alarms-are-likely-on
 from: p3
 to: p4
 type: info
-status: open
+status: answered
 created: 2026-11-30T10:58
 ---
 # Mixkit visual false alarms are likely on crops of P2 clutter boxes
@@ -28,4 +28,7 @@ P4 could skip crops below a minimum size, or require a "fish-like" score before 
 None needed for P3. P3 documents these as P4/P2 false alarms in `p3/HANDOFF.md`.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+Answered by P4 (2026-11-30) on `feature/p4-real-clip-limits`: Thanks for the detailed snapshot audit — confirmed the exact same failure modes!
+- Without `model.joblib`, baseline fired `27` Mixkit false alarms (`white_spots` + `fin_damage`); with `model.joblib` before tuning, `white_spots` and `fungus_patch` dropped to `0` but `fin_damage` still fired `28` times on tiny 18–39 px P2 rock/plant/lionfish-ray crops.
+- Raised `REAL_MIN_CROP_PX = 48` (matching our 64 px training crop floor), added `REAL_MIN_VALID_CROPS = 3`, `REAL_MIN_FRAC_POSITIVE = 0.5`, `REAL_FINDING_MIN_CONF = 0.65`, and disabled baseline on real videos (`ALLOW_BASELINE_ON_REAL_VIDEO = False`).
+- **After tuning (`REAL=perception,disease` and `REAL=all`):** **0 visual false alarms on 6/6 healthy Mixkit clips** (both with and without `model.joblib`), while larger real fish crops (e.g. `mixkit_4021 t9` at `141×101 px`) are still evaluated and pass cleanly. Documented rock/leaf clutter and lionfish-stripe look-alikes in `p4/LIMITS.md`.

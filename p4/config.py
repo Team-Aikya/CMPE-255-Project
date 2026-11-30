@@ -7,11 +7,20 @@ from __future__ import annotations
 # ----------------------------------------------------------------------------- Pipeline sampling & aggregation (P4-01 / P4-05)
 MAX_CROPS_PER_TRACK: int = 10      # Max evenly-spaced crops evaluated per fish track
 MIN_FRAC_POSITIVE: float = 0.4     # Min fraction of crops scoring >= CROP_POSITIVE_THRESH to emit a Finding
-MIN_CROP_PX: int = 16              # Skip crops whose height or width is smaller than this many pixels
-FINDING_MIN_CONF: float = 0.5      # Min mean probability across positive crops to emit a Finding
+MIN_CROP_PX: int = 16              # Minimum crop size on synthetic seed clips (480x360 cartoons)
+FINDING_MIN_CONF: float = 0.5      # Min mean probability across positive crops to emit a Finding (seed clips)
 CROP_POSITIVE_THRESH: float = 0.5  # Per-crop probability threshold counting a crop as positive
 CROP_PAD: float = 0.1              # Padding fraction passed to core.video.crop_box
 MAX_TRACKS_PER_CLIP: int = 20      # Cap total tracks analyzed per clip (keep the longest tracks)
+
+# ----------------------------------------------------------------------------- Real-video false-alarm guards (P4-07)
+# Calibrated on 10 FHA-MTT top-down clips + 6 healthy side-view Mixkit clips (see p4/LIMITS.md).
+REAL_MIN_CROP_PX: int = 48         # Skip <48px crops on real clips (removes P2 clutter & unreadable tiny fish)
+REAL_MIN_VALID_CROPS: int = 3      # Require at least 3 valid >=48px crops per track on real clips
+REAL_MIN_FRAC_POSITIVE: float = 0.5  # Require >=50% positive crops on real clips
+REAL_FINDING_MIN_CONF: float = 0.65  # Higher confidence floor on real clips to suppress false alarms
+SKIP_FIN_DAMAGE_TOP_DOWN: bool = True  # Fins are viewed edge-on from overhead cameras (unobservable)
+ALLOW_BASELINE_ON_REAL_VIDEO: bool = False  # Classical baseline has 0.16 F1 on real photos; return [] if weights absent
 
 # ----------------------------------------------------------------------------- Paths (gitignored runtime outputs)
 SNAPSHOT_DIR: str = "data/snapshots"
