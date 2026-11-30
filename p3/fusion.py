@@ -74,8 +74,8 @@ def _escalated(group: _FindingGroup, groups: list[_FindingGroup]) -> bool:
 
 def _confidence(group: _FindingGroup) -> float:
     confidence = group.confidence
-    if len(group.sources) >= 2:
-        confidence += 0.1
+    if len(group.sources) >= T.MIN_AGREEING_SOURCES:
+        confidence += T.AGREEMENT_BONUS
     return min(1.0, confidence)
 
 

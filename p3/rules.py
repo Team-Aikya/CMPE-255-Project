@@ -39,7 +39,7 @@ def _margin_score(margin: float, scale: float = T.SCORE_MARGIN_SCALE) -> float:
     scale = max(abs(float(scale)), 1e-9)
     if margin >= 2.0 * scale:
         return 1.0
-    return min(0.99, 0.5 + margin / (2.0 * scale))
+    return min(T.MAX_RULE_SCORE, 0.5 + margin / (2.0 * scale))
 
 
 def _score_all(*margins: tuple[float, float]) -> float:
@@ -112,8 +112,11 @@ def lethargy(features: Mapping[str, Any], group_median_speed: float | None = Non
     relative_threshold = T.LETHARGY_REL * group_median_speed
     absolute_hit = median_speed <= T.LETHARGY_ABS
     relative_hit = group_median_speed > 0.0 and median_speed <= relative_threshold
-    bottom_hit = bottom_sitting(features)[0]
-    surface_hit = surface_gasping(features)[0]
+    # In a depthless (e.g. top-down) view the surface/bottom zones say nothing,
+    # so they must not hide a slow fish from lethargy.
+    depth_zones_valid = features.get("depth_zones_valid", True) is not False
+    bottom_hit = depth_zones_valid and bottom_sitting(features)[0]
+    surface_hit = depth_zones_valid and surface_gasping(features)[0]
     isolation_hit = isolation(features)[0]
     evidence = {
         "median_speed": median_speed,
@@ -133,7 +136,7 @@ def lethargy(features: Mapping[str, Any], group_median_speed: float | None = Non
     if relative_hit:
         margins.append((relative_threshold - median_speed, max(relative_threshold, T.SCORE_MARGIN_SCALE)))
     start, end = _window(features)
-    return True, max(_score_all(*margins), 0.01), evidence, start, end
+    return True, max(_score_all(*margins), T.MIN_RULE_SCORE), evidence, start, end
 
 
 def erratic_swimming(features: Mapping[str, Any]) -> RuleResult:
@@ -165,7 +168,7 @@ def isolation(features: Mapping[str, Any], n_tracks: int | None = None) -> RuleR
             n_tracks = int(features.get("n_tracks", 0))
         except (AttributeError, TypeError, ValueError):
             n_tracks = 0
-    eligible = n_tracks >= 3 or bool(features.get("isolation_eligible", False))
+    eligible = n_tracks >= T.MIN_GROUP_TRACKS or bool(features.get("isolation_eligible", False))
 
     fraction_value = features.get("frac_isolated", features.get("isolation_fraction"))
     if fraction_value is None:

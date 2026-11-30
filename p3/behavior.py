@@ -9,6 +9,7 @@ from core import interfaces as I
 from core import labels as L
 from core.schemas import Clip, Finding, FishTrack, TrackSet
 from p3.features import group_features, track_features
+from p3 import thresholds as T
 from p3.rules import RULES
 
 
@@ -30,6 +31,20 @@ def _track_window(track: FishTrack) -> tuple[float, float]:
         return 0.0, 0.0
 
 
+def _clip_view(clip: Clip) -> str | None:
+    """Return the camera view from ``clip.meta`` (None means the default side view)."""
+    try:
+        view = (getattr(clip, "meta", None) or {}).get("view")
+    except AttributeError:
+        return None
+    return view if isinstance(view, str) else None
+
+
+def _depth_zones_valid(clip: Clip) -> bool:
+    """True when image y maps to water depth, so surface/bottom zones can be judged."""
+    return _clip_view(clip) not in T.DEPTHLESS_VIEWS
+
+
 def _feature_bundle(track: FishTrack, clip: Clip, group: dict[str, Any], n_tracks: int) -> dict[str, Any]:
     """Combine per-track and group features for one rule evaluation."""
     features = dict(track_features(track, clip))
@@ -37,6 +52,8 @@ def _feature_bundle(track: FishTrack, clip: Clip, group: dict[str, Any], n_track
     features.update({
         "t_start": start,
         "t_end": end,
+        "view": _clip_view(clip),
+        "depth_zones_valid": _depth_zones_valid(clip),
         "group_median_speed": group.get("median_speed", 0.0),
         "n_tracks": n_tracks,
         "isolation_eligible": bool(group.get("isolation_eligible", False)),
@@ -103,6 +120,8 @@ class BehaviorAnalyzer(I.BehaviorAnalyzer):
                 return []
 
             group = group_features(tracks, clip)
+            # Top-down footage shows neither surface nor floor: skip depth-zone labels.
+            skipped = set() if _depth_zones_valid(clip) else set(T.DEPTH_ZONE_LABELS)
             findings: list[Finding] = []
             for track in track_list:
                 per_track_features = track_features(track, clip)
@@ -110,7 +129,7 @@ class BehaviorAnalyzer(I.BehaviorAnalyzer):
                     continue
                 features = _feature_bundle(track, clip, group, len(track_list))
                 for label, rule in RULES.items():
-                    if label not in L.BEHAVIOR_LABELS:
+                    if label not in L.BEHAVIOR_LABELS or label in skipped:
                         continue
                     fired, score, rule_evidence, t_start, t_end = rule(features)
                     if not fired:

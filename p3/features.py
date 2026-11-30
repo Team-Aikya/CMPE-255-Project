@@ -25,7 +25,7 @@ def _p90(values: list[float]) -> float:
     if not values:
         return 0.0
     ordered = sorted(values)
-    position = 0.90 * (len(ordered) - 1)
+    position = T.FAST_SPEED_QUANTILE * (len(ordered) - 1)
     lower = math.floor(position)
     upper = math.ceil(position)
     if lower == upper:
@@ -197,5 +197,5 @@ def group_features(tracks: TrackSet, clip: Clip) -> dict[str, Any]:
     return {
         "per_track": per_track,
         "median_speed": float(statistics.median(speeds)) if speeds else 0.0,
-        "isolation_eligible": len(track_list) >= 3,
+        "isolation_eligible": len(track_list) >= T.MIN_GROUP_TRACKS,
     }
