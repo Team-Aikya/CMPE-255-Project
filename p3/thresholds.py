@@ -40,3 +40,15 @@ ALERT_MIN_CONF = 0.35
 DEPTHLESS_VIEWS = ("top_down",)
 # Behavior labels that rely on the depth zones above; never emitted for DEPTHLESS_VIEWS.
 DEPTH_ZONE_LABELS = ("surface_gasping", "bottom_sitting")
+# Speed quantile used for the "fast" erratic-swimming feature (p90_speed).
+FAST_SPEED_QUANTILE = 0.90
+# Minimum number of tracks before isolation (distance to the group) is evaluated.
+MIN_GROUP_TRACKS = 3
+# Highest confidence a rule score can reach below the "extreme margin" cap of 1.0.
+MAX_RULE_SCORE = 0.99
+# Lowest confidence a fired lethargy finding can carry (keeps fired findings non-zero).
+MIN_RULE_SCORE = 0.01
+# Minimum number of independent finding sources that must agree to earn the bonus below.
+MIN_AGREEING_SOURCES = 2
+# Alert-confidence bonus when independent sources agree (capped at 1.0).
+AGREEMENT_BONUS = 0.10

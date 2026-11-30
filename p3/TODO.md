@@ -54,6 +54,7 @@
   - Files: `p3/thresholds.py`, notes in `p3/CALIBRATION.md`.
   - Behavior: when P1 provides labeled real clips and P2's real tracker works, run `REAL=perception,behavior make eval`, tune thresholds to reduce false alarms on healthy clips (priority: few false alarms over catching everything), tolerate ID flicker (merge findings of tracks that overlap in time and space). Document the final thresholds and the reason for each change.
   - Acceptance: `p3/CALIBRATION.md` has before/after numbers from `make eval`.
+  - Status (2026-11-29): top-down view handling done, with before/after numbers in `p3/CALIBRATION.md`. **Blocked upstream** for threshold tuning: needs labeled real clips (P1-03, `real_clips.json` is `labeled: false`) and stable P2 tracking (16-30 tracks for about 15 fish). Not blocking anyone: all gates pass with current thresholds.
 
 ## DO NOT build
 - Detection, tracking, background subtraction, track-id logic: **P2**.
@@ -63,14 +64,14 @@
 - Any change to `core/` or `tests/`.
 
 ## Handoff checklist (all must pass before merging to `develop`)
-- [ ] `STRICT=1 make test-p3` green
-- [ ] `make test-integration MEMBER=p3` green
-- [ ] `REAL=behavior,fusion make eval` runs with 0 stage errors, and false-alarm rate on `normal_baseline` is 0
-- [ ] all P3-xx boxes above ticked
-- [ ] `p3/requirements.txt` accurate; `make setup` works from a clean clone
-- [ ] every threshold lives in `p3/thresholds.py` with a one-line comment
-- [ ] no files changed outside `p3/`
-- [ ] open questions addressed to P3 answered
+- [x] `STRICT=1 make test-p3` green
+- [x] `make test-integration MEMBER=p3` green
+- [x] `REAL=behavior,fusion make eval` runs with 0 stage errors, and false-alarm rate on `normal_baseline` is 0
+- [ ] all P3-xx boxes above ticked (P3-01..P3-09 done; P3-10 blocked, see its status note above)
+- [x] `p3/requirements.txt` accurate; `make setup` works from a clean clone
+- [x] every threshold lives in `p3/thresholds.py` with a one-line comment
+- [x] no files changed outside `p3/` (plus the P3 reply file in `questions/to-all/`, as `questions/README.md` requires)
+- [x] open questions addressed to P3 answered
 
 ## Cross-references
 - **P2 (`p2/TODO.md`)** provides `TrackSet`: stable ids, normalized boxes, `Box.t` in seconds, gaps up to `MAX_GAP` frames, stationary fish stay tracked. If you see stationary fish vanishing, send P2 a question with the clip id.
