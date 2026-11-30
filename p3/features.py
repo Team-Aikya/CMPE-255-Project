@@ -89,6 +89,9 @@ def track_features(track: FishTrack, clip: Clip) -> dict[str, Any]:
         for previous, current in zip(headings, headings[1:])
     )
     heading_change_rate = total_turn / duration_s if duration_s > 0.0 else 0.0
+    # Rate in rad/s grows with frame rate under detector jitter; the per-step angle does not.
+    n_turns = max(len(headings) - 1, 0)
+    mean_turn_per_step = total_turn / n_turns if n_turns else 0.0
 
     weighted_top = 0.0
     weighted_bottom = 0.0
@@ -119,6 +122,7 @@ def track_features(track: FishTrack, clip: Clip) -> dict[str, Any]:
         "frac_top": float(frac_top),
         "frac_bottom": float(frac_bottom),
         "heading_change_rate": float(heading_change_rate),
+        "mean_turn_per_step": float(mean_turn_per_step),
         "mean_cx": float(statistics.mean(cxs)),
         "mean_cy": float(statistics.mean(cys)),
     }

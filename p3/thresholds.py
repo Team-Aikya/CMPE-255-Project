@@ -52,3 +52,17 @@ MIN_RULE_SCORE = 0.01
 MIN_AGREEING_SOURCES = 2
 # Alert-confidence bonus when independent sources agree (capped at 1.0).
 AGREEMENT_BONUS = 0.10
+# --- Real-clip calibration (P3-10, 2026-11-30, Mixkit healthy side-view clips; see CALIBRATION.md) ---
+# Shortest track (seconds) judged at all; shorter tracks are mostly tracker ID fragments.
+MIN_TRACK_DURATION_S = 8.0
+# Maximum median speed for surface gasping: a gasping fish hangs at the surface, it does not swim past.
+GASP_MAX_SPEED = 0.04
+# Maximum 90th-percentile speed for bottom_sitting and lethargy: a resting fish never bursts.
+SLOW_P90 = 0.10
+# Minimum mean absolute heading change per step (rad) for erratic swimming; less frame-rate dependent than rad/s.
+# Seed erratic fish: 1.64-1.77 under jitter; healthy fish on clean tracks 0.3-0.7; clutter tracks mostly below 1.5.
+ERRATIC_TURN_PER_STEP = 1.50
+# ID-flicker merge (P3-10): two tracks are treated as one fish when one starts at most this many seconds after the other ends...
+FLICKER_MAX_GAP_S = 2.0
+# ...or they overlap in time, and their centres are within this normalized distance (about one fish length).
+FLICKER_MAX_DIST = 0.08

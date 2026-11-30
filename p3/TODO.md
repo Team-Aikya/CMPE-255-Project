@@ -50,11 +50,11 @@
   - Files: `p3/tests/test_seed_fusion.py`.
   - Behavior: run `BehaviorAnalyzer` (real) + `MockDiseaseClassifier` + `AlertFusion` (real) over all seed clips.
   - Acceptance: alert label sets equal expected `alert_labels`; `mixed_sick_fish` yields a `critical` alert; `normal_baseline` yields zero alerts.
-- [ ] **P3-10** Real-clip calibration
+- [x] **P3-10** Real-clip calibration
   - Files: `p3/thresholds.py`, notes in `p3/CALIBRATION.md`.
   - Behavior: when P1 provides labeled real clips and P2's real tracker works, run `REAL=perception,behavior make eval`, tune thresholds to reduce false alarms on healthy clips (priority: few false alarms over catching everything), tolerate ID flicker (merge findings of tracks that overlap in time and space). Document the final thresholds and the reason for each change.
   - Acceptance: `p3/CALIBRATION.md` has before/after numbers from `make eval`.
-  - Status (2026-11-29): top-down view handling done, with before/after numbers in `p3/CALIBRATION.md`. **Blocked upstream** for threshold tuning: needs labeled real clips (P1-03, `real_clips.json` is `labeled: false`) and stable P2 tracking (16-30 tracks for about 15 fish). Not blocking anyone: all gates pass with current thresholds.
+  - Status (2026-11-30): done. On the 6 healthy Mixkit clips, 5 have 0 P3 alerts (was 1). The ID-flicker merge is in `AlertFusion`. Before/after numbers are in `p3/CALIBRATION.md`. Known trade-off: seed F1 is 1.0 with mock tracks but 0.947 with real P2, because P2 splits the seed erratic fish (question sent to P2). Handoff: `p3/HANDOFF.md`.
 
 ## DO NOT build
 - Detection, tracking, background subtraction, track-id logic: **P2**.
@@ -67,7 +67,7 @@
 - [x] `STRICT=1 make test-p3` green
 - [x] `make test-integration MEMBER=p3` green
 - [x] `REAL=behavior,fusion make eval` runs with 0 stage errors, and false-alarm rate on `normal_baseline` is 0
-- [ ] all P3-xx boxes above ticked (P3-01..P3-09 done; P3-10 blocked, see its status note above)
+- [x] all P3-xx boxes above ticked
 - [x] `p3/requirements.txt` accurate; `make setup` works from a clean clone
 - [x] every threshold lives in `p3/thresholds.py` with a one-line comment
 - [x] no files changed outside `p3/` (plus the P3 reply file in `questions/to-all/`, as `questions/README.md` requires)

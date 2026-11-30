@@ -127,6 +127,9 @@ class BehaviorAnalyzer(I.BehaviorAnalyzer):
                 per_track_features = track_features(track, clip)
                 if per_track_features.get("too_short"):
                     continue
+                # Fragments (often tracker ID flicker) are too short to show a sustained behavior.
+                if float(per_track_features.get("duration_s", 0.0)) < T.MIN_TRACK_DURATION_S:
+                    continue
                 features = _feature_bundle(track, clip, group, len(track_list))
                 for label, rule in RULES.items():
                     if label not in L.BEHAVIOR_LABELS or label in skipped:

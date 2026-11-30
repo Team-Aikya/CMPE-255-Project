@@ -1,6 +1,7 @@
 """Alert fusion stage owned by P3."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from core import interfaces as I
@@ -79,6 +80,80 @@ def _confidence(group: _FindingGroup) -> float:
     return min(1.0, confidence)
 
 
+def _track_boxes(tracks: TrackSet) -> dict[int, list]:
+    """Map track id -> boxes sorted by time (copies; inputs are not changed)."""
+    out: dict[int, list] = {}
+    for track in list(getattr(tracks, "tracks", []) or []):
+        try:
+            out[int(track.track_id)] = sorted(list(track.boxes or []), key=lambda box: float(box.t))
+        except Exception:
+            continue
+    return out
+
+
+def _same_fish(first: list, second: list) -> bool:
+    """True when two tracks look like one fish split by ID flicker.
+
+    Overlapping in time: median centre distance over shared timestamps is small.
+    Not overlapping: the later track starts within FLICKER_MAX_GAP_S of the earlier one's end,
+    close to where it ended.
+    """
+    if not first or not second:
+        return False
+    by_t = {round(float(box.t), 3): box for box in second}
+    shared = [(box, by_t[round(float(box.t), 3)]) for box in first if round(float(box.t), 3) in by_t]
+    if shared:
+        distances = sorted(math.hypot(a.cx - b.cx, a.cy - b.cy) for a, b in shared)
+        return distances[len(distances) // 2] <= T.FLICKER_MAX_DIST
+    earlier, later = (first, second) if first[-1].t <= second[0].t else (second, first)
+    gap = float(later[0].t) - float(earlier[-1].t)
+    if gap < 0.0 or gap > T.FLICKER_MAX_GAP_S:
+        return False
+    return math.hypot(earlier[-1].cx - later[0].cx, earlier[-1].cy - later[0].cy) <= T.FLICKER_MAX_DIST
+
+
+def _merge_flicker(alerts: list[Alert], boxes: dict[int, list]) -> list[Alert]:
+    """Merge alerts of the same label whose tracks are one fish split by ID flicker."""
+    merged: list[Alert] = []
+    for alert in alerts:
+        target = None
+        if len(alert.track_ids) == 1 and alert.track_ids[0] in boxes:
+            for candidate in merged:
+                if candidate.label != alert.label or not candidate.track_ids:
+                    continue
+                if all(tid in boxes for tid in candidate.track_ids) and any(
+                    _same_fish(boxes[tid], boxes[alert.track_ids[0]]) for tid in candidate.track_ids
+                ):
+                    target = candidate
+                    break
+        if target is None:
+            merged.append(alert)
+            continue
+        severity = max(target.severity, alert.severity, key=lambda value: L.SEVERITY_RANK[value])
+        track_ids = sorted(set(target.track_ids) | set(alert.track_ids))
+        t_start, t_end = min(target.t_start, alert.t_start), max(target.t_end, alert.t_end)
+        escalated = bool(target.meta.get("escalated") or alert.meta.get("escalated"))
+        meta = dict(target.meta)
+        meta["flicker_merged"] = True
+        if escalated:
+            meta["escalated"] = True
+        merged[merged.index(target)] = Alert(
+            label=alert.label,
+            severity=severity,
+            confidence=max(target.confidence, alert.confidence),
+            t_start=t_start,
+            t_end=t_end,
+            track_ids=track_ids,
+            message=message_for(alert.label, severity, track_ids, t_start, t_end, combined=escalated),
+            evidence={
+                "n_findings": int(target.evidence.get("n_findings", 0)) + int(alert.evidence.get("n_findings", 0)),
+                "sources": sorted(set(target.evidence.get("sources", [])) | set(alert.evidence.get("sources", []))),
+            },
+            meta=meta,
+        )
+    return merged
+
+
 class AlertFusion(I.AlertFusion):
     """Merge findings into policy-driven, ranked alerts."""
 
@@ -117,6 +192,7 @@ class AlertFusion(I.AlertFusion):
                     evidence={"n_findings": len(group.findings), "sources": group.sources},
                     meta=meta,
                 ))
+            alerts = _merge_flicker(alerts, _track_boxes(tracks))
             alerts.sort(key=lambda alert: (-L.SEVERITY_RANK[alert.severity], -alert.confidence, alert.label))
             return Report(
                 clip_id=clip_id,

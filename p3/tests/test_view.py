@@ -9,7 +9,7 @@ def _clip(meta: dict) -> Clip:
     return Clip(clip_id="view", source="empty:", fps=1.0, meta=meta)
 
 
-def _still_track(track_id: int, cx: float, cy: float, n: int = 8) -> FishTrack:
+def _still_track(track_id: int, cx: float, cy: float, n: int = 10) -> FishTrack:
     return FishTrack(
         track_id=track_id,
         boxes=[
@@ -53,7 +53,7 @@ def test_top_down_keeps_view_independent_behaviors() -> None:
         track_id=3,
         boxes=[
             Box(frame_idx=i, t=float(i), x1=cx - 0.02, y1=0.49, x2=cx + 0.02, y2=0.51)
-            for i, cx in enumerate([0.2, 0.8, 0.2, 0.8, 0.2, 0.8, 0.2, 0.8])
+            for i, cx in enumerate([0.2, 0.8, 0.2, 0.8, 0.2, 0.8, 0.2, 0.8, 0.2, 0.8])
         ],
     )
     # Erratic swimming does not need depth zones, so it fires in both views.

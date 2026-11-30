@@ -27,8 +27,8 @@ BASE = {
 
 
 def test_surface_gasping_positive_and_negative() -> None:
-    positive = {**BASE, "frac_top": 0.8}
-    negative = {**BASE, "frac_top": 0.5}
+    positive = {**BASE, "frac_top": 0.8, "median_speed": 0.01}
+    negative = {**BASE, "frac_top": 0.5, "median_speed": 0.01}
 
     fired, score, evidence, start, end = surface_gasping(positive)
     assert fired is True
