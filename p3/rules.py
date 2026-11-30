@@ -112,8 +112,11 @@ def lethargy(features: Mapping[str, Any], group_median_speed: float | None = Non
     relative_threshold = T.LETHARGY_REL * group_median_speed
     absolute_hit = median_speed <= T.LETHARGY_ABS
     relative_hit = group_median_speed > 0.0 and median_speed <= relative_threshold
-    bottom_hit = bottom_sitting(features)[0]
-    surface_hit = surface_gasping(features)[0]
+    # In a depthless (e.g. top-down) view the surface/bottom zones say nothing,
+    # so they must not hide a slow fish from lethargy.
+    depth_zones_valid = features.get("depth_zones_valid", True) is not False
+    bottom_hit = depth_zones_valid and bottom_sitting(features)[0]
+    surface_hit = depth_zones_valid and surface_gasping(features)[0]
     isolation_hit = isolation(features)[0]
     evidence = {
         "median_speed": median_speed,

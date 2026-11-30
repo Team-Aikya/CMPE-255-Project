@@ -36,3 +36,7 @@ ISO_DIST = 0.38
 SCORE_MARGIN_SCALE = 0.10
 # Minimum confidence required for an alert to be shown.
 ALERT_MIN_CONF = 0.35
+# Camera views (clip.meta["view"]) where image y is not water depth, so surface/bottom zones are meaningless.
+DEPTHLESS_VIEWS = ("top_down",)
+# Behavior labels that rely on the depth zones above; never emitted for DEPTHLESS_VIEWS.
+DEPTH_ZONE_LABELS = ("surface_gasping", "bottom_sitting")
