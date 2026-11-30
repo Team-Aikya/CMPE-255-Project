@@ -76,6 +76,7 @@ def main():
     old = {}
     if os.path.exists(MANIFEST):  # keep human-written labels when re-running
         old = {c["clip_id"]: c for c in json.load(open(MANIFEST)).get("clips", [])}
+    keep = [c for c in old.values() if not c["clip_id"].startswith("fha_")]  # e.g. Mixkit entries
     clips = []
     for v in videos:
         print(os.path.basename(v))
@@ -91,6 +92,7 @@ def main():
                 "notes": "Top-down view: surface_gasping / bottom_sitting cannot be judged. Unlabeled until a human fills expected.",
             }
             clips.append(entry)
+    clips += keep
     json.dump({"schema_version": "1.0", "source": "fha_mtt", "clips": clips}, open(MANIFEST, "w"), indent=1)
     print(f"wrote {len(clips)} clips -> {OUT}\nmanifest -> {MANIFEST}")
 

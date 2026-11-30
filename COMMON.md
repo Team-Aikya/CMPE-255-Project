@@ -84,7 +84,7 @@ Candidate datasets are already researched in **`resources/SOURCES.md`** (license
 | resource | feeds | purpose | who downloads | status |
 |---|---|---|---|---|
 | `fha_mtt`: healthy and diseased crucian carp videos, CC BY 4.0, 7 GB (`resources/videos/fha_mtt/`) | P2, P3, P1 | tracking, behavior calibration, real-clip eval | **P1**: `python scripts/fetch_resources.py fetch fha_mtt` | not downloaded |
-| Mixkit stock tank clips (`resources/videos/mixkit_aquarium/`) | P1, P3 | demo, false-alarm check on healthy tanks | **P1** (optional, manual) | not downloaded |
+| Mixkit stock tank clips (`resources/videos/mixkit_aquarium/`) | P1, P3 | demo, false-alarm check on healthy tanks | **P1** (optional, manual) | 6 clips labeled healthy in `real_clips.json` (2026-11-29) |
 | real clip labels (`resources/benchmark/real_clips.json`) | P1, P3 | ground truth for real clips | **P1** (P1-03) | TODO |
 | Roboflow / Kaggle fish disease images (`resources/disease_images/<id>/`) | P4 | train/eval the visual classifier | **P4** (SOURCES.md section C) | not downloaded |
 | `resources/SOURCES.md` | everyone | origin and license of every file | P1 keeps it current | researched 2026-11-13 |

@@ -64,6 +64,7 @@ Our classes: `healthy, white_spots (ich), fin_damage (fin rot), fungus_patch`.
 | id | downloaded | by | date | notes |
 |---|---|---|---|---|
 | `fha_mtt` (videos) | yes | P1 | 2026-11-24 | 7.18 GB downloaded, extracted, layout inspected (see section A). 10 clips cut by `scripts/make_real_clips.py` (30 s, cropped, 5 fps), zipped on the team Drive: https://drive.google.com/drive/folders/0AJCk1IlRQgjxUk9PVA (`fha_clips.zip`). No labels yet |
+| `mixkit_aquarium` (videos) | yes | P1 | 2026-11-29 | 17 candidate clips downloaded (Mixkit License), 6 healthy side-view tanks kept (ids 10051, 10274, 14490, 17950, 16153, 4021), cut by `scripts/make_mixkit_clips.py` and labeled `normal: true` in `resources/benchmark/real_clips.json`. The other 11 were not tanks (sharks, dolphins, coral close-ups) and were deleted |
 | `rf_aquariumai_diseases` | yes | P4 | 2026-11-20 | 447 imgs (185 unique stems), CC BY 4.0 verified by P4; mapped `healthy`, `finrot`->`fin_damage`, `ich`->`white_spots` |
 | `rf_disease_weshn` | yes | P4 | 2026-11-20 | 421 imgs (175 unique stems, YOLO OBB/poly), CC BY 4.0 verified; mapped `healthy`, `fin rot`, `white dot`->`white_spots` |
 | `rf_ornamental_fish_diseases` | yes | P4 | 2026-11-20 | 914 imgs (YOLO bbox), CC BY 4.0 verified; only `Healthy Fish` used (`Fungal Diseases` dropped after visual check: anchor worms / macro crops) |

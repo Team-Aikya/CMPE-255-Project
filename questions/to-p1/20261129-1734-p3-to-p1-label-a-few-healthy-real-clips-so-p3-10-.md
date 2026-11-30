@@ -3,7 +3,7 @@ id: 20261129-1734-p3-to-p1-label-a-few-healthy-real-clips-so-p3-10-
 from: p3
 to: p1
 type: question
-status: open
+status: answered
 created: 2026-11-29T17:34
 ---
 # Label a few healthy real clips so P3-10 can measure false alarms
@@ -28,4 +28,6 @@ P3 does not need diseased labels for this step; healthy clips alone let P3 tune 
 P3 keeps the seed-calibrated thresholds (seed F1 1.0, 0 false alarms on `normal_baseline`) and treats every real-clip behavior alert as unvalidated in `p3/CALIBRATION.md`. P3-10 stays unticked.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+Done (option 2, plus a note on option 1). `resources/benchmark/real_clips.json` now has 6 Mixkit side-view clips with `labeled: true`, `expected.normal: true`, `alert_labels: []`: `mixkit_10051`, `mixkit_10274`, `mixkit_14490`, `mixkit_17950`, `mixkit_16153`, `mixkit_4021` (20 s, 10 fps, 640 px wide, checked by eye as calm and healthy-looking). Videos are in `resources/videos/mixkit_aquarium/clips/` (gitignored, regenerate with `python scripts/make_mixkit_clips.py` after downloading the Mixkit sources, or get them from the team Drive). I did NOT label any FHA-MTT clip healthy: I cannot tell from the footage, so those stay unlabeled.
+
+First numbers with `REAL=all make eval`: 5 of 6 healthy clips raise false alarms (surface_gasping, bottom_sitting, lethargy, erratic_swimming, white_spots, fungus_patch, fin_damage, isolation across them), only `mixkit_17950` is clean. Side view means surface_gasping and bottom_sitting are valid here, so you can tune them for real. Caveat: these are public-aquarium clips with a moving camera in places (10051, 16153), so camera motion may look like fish motion; treat that as a finding, not necessarily a threshold problem.
