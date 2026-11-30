@@ -81,10 +81,11 @@ class DiseaseClassifier(I.DiseaseClassifier):
             self._baseline = BaselineClassifier()
         return self._baseline
 
-    def _get_backend(self, clip: Clip) -> tuple[Any, str]:
+    def _get_backend(self, clip: Clip) -> tuple[Any | None, str]:
         # Synthetic seed clips ("synth:*") are crude 2D OpenCV cartoons intended for
         # plumbing and the classical baseline only (core/synth.py, p4/TODO.md).
-        if isinstance(clip.source, str) and clip.source.startswith("synth:"):
+        is_synth = isinstance(clip.source, str) and clip.source.startswith("synth:")
+        if is_synth:
             return self._get_baseline(), "baseline"
 
         if not self._model_checked:
@@ -103,7 +104,9 @@ class DiseaseClassifier(I.DiseaseClassifier):
 
         if self._model_backend is not None:
             return self._model_backend, "model"
-        return self._get_baseline(), "baseline"
+        if C.ALLOW_BASELINE_ON_REAL_VIDEO:
+            return self._get_baseline(), "baseline"
+        return None, "none"
 
     def run(self, clip: Clip, tracks: TrackSet) -> list[Finding]:
         try:
@@ -113,6 +116,11 @@ class DiseaseClassifier(I.DiseaseClassifier):
 
     def _run_impl(self, clip: Clip, tracks: TrackSet) -> list[Finding]:
         if clip is None or tracks is None or not tracks.tracks:
+            return []
+
+        is_synth = isinstance(clip.source, str) and clip.source.startswith("synth:")
+        backend, backend_name = self._get_backend(clip)
+        if backend is None:
             return []
 
         selected = _select_tracks(tracks.tracks, C.MAX_TRACKS_PER_CLIP)
@@ -132,7 +140,19 @@ class DiseaseClassifier(I.DiseaseClassifier):
         stride = math.gcd(*nonzero_frames) if nonzero_frames else 1
         stride = max(stride, 1)
 
-        backend, backend_name = self._get_backend(clip)
+        min_crop_px = C.MIN_CROP_PX if is_synth else C.REAL_MIN_CROP_PX
+        min_valid_crops = 1 if is_synth else C.REAL_MIN_VALID_CROPS
+        min_frac_pos = C.MIN_FRAC_POSITIVE if is_synth else C.REAL_MIN_FRAC_POSITIVE
+        min_conf = C.FINDING_MIN_CONF if is_synth else C.REAL_FINDING_MIN_CONF
+
+        is_top_down = (clip.meta or {}).get("view") == "top_down"
+        active_labels = tuple(
+            lbl
+            for lbl in L.VISUAL_LABELS
+            if not (C.SKIP_FIN_DAMAGE_TOP_DOWN and is_top_down and lbl == "fin_damage")
+        )
+        if not active_labels:
+            return []
 
         # Stats keyed by (track_id, label)
         stats: dict[tuple[int, str], _LabelStats] = {}
@@ -152,14 +172,14 @@ class DiseaseClassifier(I.DiseaseClassifier):
                 crop = video.crop_box(frame, box, pad=C.CROP_PAD)
                 if crop is None or crop.ndim < 2:
                     continue
-                if crop.shape[0] < C.MIN_CROP_PX or crop.shape[1] < C.MIN_CROP_PX:
+                if crop.shape[0] < min_crop_px or crop.shape[1] < min_crop_px:
                     continue
 
                 probs = backend.predict(crop)
                 if not isinstance(probs, dict):
                     continue
 
-                for label in L.VISUAL_LABELS:
+                for label in active_labels:
                     raw = probs.get(label, 0.0)
                     if not isinstance(raw, (int, float)) or not math.isfinite(raw):
                         prob = 0.0
@@ -175,11 +195,11 @@ class DiseaseClassifier(I.DiseaseClassifier):
         findings: list[Finding] = []
         for (track_id, label) in sorted(stats.keys()):
             st = stats[(track_id, label)]
-            if st.n_crops == 0 or st.n_pos == 0:
+            if st.n_crops < min_valid_crops or st.n_pos == 0:
                 continue
             frac_pos = st.n_pos / float(st.n_crops)
             mean_prob = st.sum_pos_prob / float(st.n_pos)
-            if frac_pos < C.MIN_FRAC_POSITIVE or mean_prob < C.FINDING_MIN_CONF:
+            if frac_pos < min_frac_pos or mean_prob < min_conf:
                 continue
 
             t_start = 0.0 if st.t_start is None else float(st.t_start)

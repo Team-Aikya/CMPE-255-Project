@@ -39,7 +39,7 @@
   - Files: `p4/eval_classifier.py`.
   - Behavior: `python -m p4.eval_classifier` writes `data/p4/classifier.md` with per-class precision/recall, a confusion matrix, and the baseline vs model comparison on `data/p4/test`.
   - Acceptance: report exists; states the numbers honestly, including if the model is weak.
-- [ ] **P4-07** Real-clip check
+- [x] **P4-07** Real-clip check
   - Files: notes in `p4/LIMITS.md`.
   - Behavior: run `REAL=perception,disease make eval` on the real clips (when P1 and P2 have them) and look at the snapshots in `data/snapshots/`. Tune `p4/config.py` for few false alarms. Write the limitations: lighting, resolution, fish too small, fish turned sideways/away, water colour.
   - Acceptance: `p4/LIMITS.md` with at least 5 concrete observed failure cases (clip id + timestamp + what happened).
@@ -53,15 +53,15 @@
 - Any change to `core/` or `tests/`.
 
 ## Handoff checklist (all must pass before merging to `develop`)
-- [ ] `STRICT=1 make test-p4` green
-- [ ] `make test-integration MEMBER=p4` green
-- [ ] `REAL=disease make eval` runs with 0 stage errors; `normal_baseline` has no false alert
-- [ ] works with NO weights present (baseline fallback) so teammates and CI never need the weights
-- [ ] all P4-xx boxes above ticked
-- [ ] `p4/requirements.txt` accurate; `make setup` works from a clean clone
-- [ ] no weights, images or datasets committed
-- [ ] no files changed outside `p4/`
-- [ ] open questions addressed to P4 answered
+- [x] `STRICT=1 make test-p4` green
+- [x] `make test-integration MEMBER=p4` green
+- [x] `REAL=disease make eval` runs with 0 stage errors; `normal_baseline` has no false alert
+- [x] works with NO weights present (baseline fallback) so teammates and CI never need the weights
+- [x] all P4-xx boxes above ticked
+- [x] `p4/requirements.txt` accurate; `make setup` works from a clean clone
+- [x] no weights, images or datasets committed
+- [x] no files changed outside `p4/`
+- [x] open questions addressed to P4 answered
 
 ## Cross-references
 - **P2 (`p2/TODO.md`)** provides `TrackSet` with boxes covering the whole fish body; you crop with pad 0.1. If boxes cut off fins or tails, send P2 a question with the clip id.

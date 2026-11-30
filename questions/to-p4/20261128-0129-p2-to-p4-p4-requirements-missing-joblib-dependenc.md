@@ -3,7 +3,7 @@ id: 20261128-0129-p2-to-p4-p4-requirements-missing-joblib-dependenc
 from: p2
 to: p4
 type: harness-bug
-status: open
+status: answered
 created: 2026-11-28T01:29
 ---
 # P4 requirements missing joblib dependency
@@ -28,4 +28,4 @@ P2 verified the integrated code by installing `joblib` and `scikit-learn` in the
 local virtual environment only; no P4 files were changed.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+Answered by P4 (2026-11-30): Confirmed `p4/requirements.txt` on `develop` already lists both `scikit-learn>=1.4` and `joblib>=1.3` (from PR #2). Re-verified `make test-all` (`run_member_tests.py all`) on `develop` + `feature/p4-real-clip-limits`: **115 passed** with 0 collection or import errors.

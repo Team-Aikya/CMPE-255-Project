@@ -50,16 +50,46 @@ def test_more_than_20_tracks_capped_and_tiny_crops_skipped():
     assert out == []
 
 
-def test_real_clip_falls_back_to_baseline_when_weights_missing(monkeypatch, tmp_path):
-    """Works offline with no weights present (Handoff checklist requirement)."""
+def test_real_clip_without_weights_returns_empty_safely(monkeypatch, tmp_path):
+    """Works offline with no weights present: seed clips use baseline; real videos return [] rather than noisy baseline guesses."""
     import p4.model as model_mod
     from core.schemas import Clip
 
     monkeypatch.setattr(model_mod, "DEFAULT_WEIGHTS_PATH", tmp_path / "missing.joblib")
     clf = DiseaseClassifier()
+    # Seed clip still uses baseline fallback
+    seed_clip = fixtures.seed_clips()[0]
+    seed_backend, seed_name = clf._get_backend(seed_clip)
+    assert seed_name == "baseline"
+    assert seed_backend is not None
+
+    # Real clip without weights returns empty safely (no baseline false alarms)
     real_clip = Clip(clip_id="fake_real", source=str(tmp_path / "video.mp4"), fps=5.0, n_frames=10)
-    backend, name = clf._get_backend(real_clip)
-    assert name == "baseline"
-    assert backend is not None
+    ts = TrackSet(
+        clip_id="fake_real",
+        tracks=[FishTrack(track_id=1, boxes=[Box(frame_idx=0, t=0.0, x1=0.1, y1=0.1, x2=0.5, y2=0.5)])],
+    )
+    assert clf.run(real_clip, ts) == []
+
+
+def test_top_down_view_skips_fin_damage():
+    """Top-down camera clips cannot resolve fin_damage (fins viewed edge-on)."""
+    clf = DiseaseClassifier()
+    perc = MockPerception()
+    fin_clip = next(c for c in fixtures.seed_clips() if c.clip_id == "fin_damage")
+    # Shallow copy with top_down view metadata (do not mutate fixture)
+    from core.schemas import Clip
+
+    td_clip = Clip(
+        clip_id=fin_clip.clip_id,
+        source=fin_clip.source,
+        fps=fin_clip.fps,
+        width=fin_clip.width,
+        height=fin_clip.height,
+        n_frames=fin_clip.n_frames,
+        meta={**fin_clip.meta, "view": "top_down"},
+    )
+    findings = clf.run(td_clip, perc.run(td_clip))
+    assert all(f.label != "fin_damage" for f in findings)
 
 
