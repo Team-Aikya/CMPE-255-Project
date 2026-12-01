@@ -51,8 +51,10 @@ class FishTracker:
             return False
         areas = [(s.last.x2 - s.last.x1) * (s.last.y2 - s.last.y1)
                  for s in active if s.last is not None and s.missed <= 1]
+        area_ratio = (config.AMBIGUOUS_AREA_RATIO if det.conf > config.AMBIGUOUS_LOW_CONF_MAX
+                      else config.AMBIGUOUS_LOW_CONF_AREA_RATIO)
         if not areas or (det.x2 - det.x1) * (det.y2 - det.y1) < \
-                config.AMBIGUOUS_AREA_RATIO * sorted(areas)[len(areas) // 2]:
+                area_ratio * sorted(areas)[len(areas) // 2]:
             return False
         inside = 0
         margin = config.AMBIGUOUS_MARGIN

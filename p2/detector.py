@@ -23,9 +23,10 @@ class FishDetector:
     a region, avoiding the foreground trails that otherwise fragment fish.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, preserve_orange_gaps: bool = True) -> None:
         self._bg = None
         self._seen_frame = False
+        self.preserve_orange_gaps = preserve_orange_gaps
 
     @staticmethod
     def _clamp_detection(x1: int, y1: int, x2: int, y2: int, w: int, h: int, conf: float) -> Detection:
@@ -69,6 +70,46 @@ class FishDetector:
                                                       min(conf, 0.60)))
         return detections
 
+    def _split_orange_cluster(self, contour: Any, orange: Any, typical_area: float,
+                              conf: float) -> list[Detection]:
+        """Separate two touching orange bodies when erosion reveals two cores."""
+        import cv2
+        import numpy as np
+
+        x, y, bw, bh = cv2.boundingRect(contour)
+        if (bw / max(bh, 1) < config.ORANGE_SPLIT_MIN_ASPECT or
+                cv2.contourArea(contour) < config.ORANGE_SPLIT_AREA_RATIO * typical_area):
+            return []
+        core = cv2.erode(orange[y:y + bh, x:x + bw],
+                         cv2.getStructuringElement(cv2.MORPH_ELLIPSE,
+                                                   (config.ORANGE_SPLIT_CORE_KERNEL,
+                                                    config.ORANGE_SPLIT_CORE_KERNEL)))
+        _, _, stats, centers = cv2.connectedComponentsWithStats(core)
+        parts = [i for i in range(1, len(stats))
+                 if stats[i, cv2.CC_STAT_AREA] >=
+                 config.ORANGE_SPLIT_CORE_AREA_RATIO * cv2.contourArea(contour)]
+        if len(parts) != 2:
+            return []
+        left, right = sorted(parts, key=lambda i: centers[i][0])
+        cut = int((centers[left][0] + centers[right][0]) / 2)
+        if (cut < bw * config.ORANGE_SPLIT_MIN_CUT_FRAC or
+                cut > bw * (1 - config.ORANGE_SPLIT_MIN_CUT_FRAC)):
+            return []
+        h, w = orange.shape
+        out = []
+        for start, end in ((0, cut), (cut, bw)):
+            section = orange[y:y + bh, x + start:x + end]
+            ys, xs = np.nonzero(section)
+            if not len(xs):
+                return []
+            x1, x2 = x + start + int(xs.min()), x + start + int(xs.max()) + 1
+            y1, y2 = y + int(ys.min()), y + int(ys.max()) + 1
+            if max(x2 - x1, y2 - y1) < config.MIN_FISH_MAJOR_PX:
+                return []
+            out.append(self._clamp_detection(x1, y1, x2, y2, w, h,
+                                              min(conf, config.ORANGE_SPLIT_CONF_MAX)))
+        return out
+
     def detect(self, frame: Any) -> list[Detection]:
         try:
             import cv2
@@ -106,11 +147,19 @@ class FishDetector:
             self._seen_frame = True
             # Do not union motion blindly: moving fish leave a foreground
             # trail, which can fragment one fish into several false detections.
-            mask = color_mask if cv2.countNonZero(color_mask) >= config.MIN_CONTOUR_AREA else motion_mask
-
             kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (config.MORPH_KERNEL, config.MORPH_KERNEL))
-            mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
-            mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=2)
+            if cv2.countNonZero(color_mask) >= config.MIN_CONTOUR_AREA and self.preserve_orange_gaps:
+                # Closing joins adjacent orange fish even when their bodies
+                # are separate. Keep those contours apart; dark fish still
+                # need closing to reconnect broken silhouettes.
+                orange_clean = cv2.morphologyEx(orange, cv2.MORPH_OPEN, kernel)
+                dark_clean = cv2.morphologyEx(dark_mask, cv2.MORPH_OPEN, kernel)
+                dark_clean = cv2.morphologyEx(dark_clean, cv2.MORPH_CLOSE, kernel, iterations=2)
+                mask = cv2.bitwise_or(orange_clean, dark_clean)
+            else:
+                mask = color_mask if cv2.countNonZero(color_mask) >= config.MIN_CONTOUR_AREA else motion_mask
+                mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+                mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=2)
             contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
             out: list[Detection] = []
@@ -134,7 +183,10 @@ class FishDetector:
                 roi = hsv[y:y + bh, x:x + bw]
                 sat_ratio = float((roi[:, :, 1] >= config.MIN_SATURATION).mean()) if roi.size else 0.0
                 conf = min(0.99, 0.35 + 0.45 * sat_ratio + 0.20 * min(area / max(config.MIN_CONTOUR_AREA * 20, 1), 1.0))
-                split = self._split_dark_cluster(contour, gray, typical_area, conf)
+                split = (self._split_orange_cluster(contour, orange, typical_area, conf)
+                         if self.preserve_orange_gaps else [])
+                if not split:
+                    split = self._split_dark_cluster(contour, gray, typical_area, conf)
                 if split:
                     out.extend(split)
                     continue

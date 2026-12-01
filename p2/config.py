@@ -34,12 +34,19 @@ SPLIT_MAX_SOLIDITY = 0.55
 SPLIT_DARK_CORE_MAX = 55
 SPLIT_CORE_MIN_AREA = 20
 SPLIT_BOX_PAD = 2
+ORANGE_SPLIT_MIN_ASPECT = 3.0
+ORANGE_SPLIT_AREA_RATIO = 1.1
+ORANGE_SPLIT_CORE_KERNEL = 7
+ORANGE_SPLIT_CORE_AREA_RATIO = 0.15
+ORANGE_SPLIT_MIN_CUT_FRAC = 0.30
+ORANGE_SPLIT_CONF_MAX = 0.75
 
 # Association thresholds in normalized image coordinates.
-MAX_ASSOC_DISTANCE = 0.20
+MAX_ASSOC_DISTANCE = 0.25
 MIN_ASSOC_IOU = 0.03
-ASSOC_IOU_WEIGHT = 2.0  # favor box overlap when nearby fish cross
-AMBIGUOUS_AREA_RATIO = 1.4  # merged box must exceed a usual track box
+ASSOC_IOU_WEIGHT = 0.5  # balance overlap with predicted center distance
+AMBIGUOUS_AREA_RATIO = 1.8  # merged box must exceed a usual track box
+AMBIGUOUS_LOW_CONF_AREA_RATIO = 1.4  # weaker merge detections need less area evidence
+AMBIGUOUS_LOW_CONF_MAX = 0.60
 AMBIGUOUS_MARGIN = 0.02  # allow small detector error around predicted centers
 INTERPOLATED_CONF_SCALE = 0.5  # predicted gap boxes are weaker than detections
-

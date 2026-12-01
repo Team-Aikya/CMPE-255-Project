@@ -49,3 +49,15 @@ def test_detector_splits_concave_cluster_with_two_dark_cores():
     assert len(detections) == 4
     assert sum(d.x1 < 0.55 and d.y1 < 0.7 for d in detections) == 2
 
+
+def test_detector_keeps_touching_orange_fish_separate():
+    frame = np.full((240, 400, 3), (130, 65, 15), dtype=np.uint8)
+    for cx, cy in ((110, 95), (154, 95), (90, 175), (300, 175)):
+        cv2.ellipse(frame, (cx, cy), (22, 9), 0, 0, 360,
+                    (0, 140, 255), -1)
+    detections = FishDetector().detect(frame)
+    upper = [d for d in detections if d.y2 < 0.5]
+    assert len(detections) == 4
+    assert len(upper) == 2
+    assert upper[0].x2 <= upper[1].x1 or upper[1].x2 <= upper[0].x1
+
