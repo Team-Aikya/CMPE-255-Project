@@ -50,3 +50,26 @@ AMBIGUOUS_LOW_CONF_AREA_RATIO = 1.4  # weaker merge detections need less area ev
 AMBIGUOUS_LOW_CONF_MAX = 0.60
 AMBIGUOUS_MARGIN = 0.02  # allow small detector error around predicted centers
 INTERPOLATED_CONF_SCALE = 0.5  # predicted gap boxes are weaker than detections
+
+# Static-camera side tanks: use a sampled median background only when the
+# classical detector is crowded and the image is stable across the clip.
+TEMPORAL_BG_SAMPLES = 20
+TEMPORAL_STABILITY_DIFF = 25
+TEMPORAL_MAX_CHANGED_FRACTION = 0.15
+TEMPORAL_MIN_CLASSICAL_BOXES = 10
+TEMPORAL_FOREGROUND_DIFF = 35
+TEMPORAL_OPEN_KERNEL = 3
+TEMPORAL_CLOSE_KERNEL = 15
+TEMPORAL_MIN_CONTOUR_AREA = 500
+TEMPORAL_REFERENCE_AREA = 640 * 360
+TEMPORAL_MAX_BOX_AREA_FRAC = 0.35
+TEMPORAL_CONF = 0.80
+
+# Optional locally exported YOLO-Worldv2 fish detector for busy side tanks.
+# The ONNX file is kept out of git; see p2/prepare_world_weights.py.
+WORLD_MODEL_FILE = "fish_world.onnx"
+WORLD_INPUT_SIZE = 640
+WORLD_CONF_THRESHOLD = 0.12
+WORLD_NMS_IOU = 0.45
+WORLD_MIN_TRACK_LEN = 5
+WORLD_MIN_CLASSICAL_BOXES = 10

@@ -115,7 +115,8 @@ def main():
         tracks = stage.run(clip)
         elapsed = time.perf_counter() - started
         mean = sum(len(tr.boxes) for tr in tracks.tracks) / max(1, len(tracks.tracks))
-        lines.append(f"- {clip.clip_id}: {len(tracks.tracks)} tracks; mean length {mean:.1f} boxes; {elapsed:.2f}s; error={tracks.meta.get('error')}")
+        lines.append(f"- {clip.clip_id}: {len(tracks.tracks)} tracks; mean length {mean:.1f} boxes; "
+                     f"detector={tracks.meta.get('detector')}; {elapsed:.2f}s; error={tracks.meta.get('error')}")
         with open(os.path.join(ROOT, 'data', 'p2', clip.clip_id + '.json'), 'w') as output:
             json.dump(tracks.to_dict(), output)
     with open(path, "w", encoding="utf-8") as f:
