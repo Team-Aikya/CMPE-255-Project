@@ -35,4 +35,17 @@ On the healthy Mixkit side-view clips, many P2 boxes are on background (rocks, g
 P3 ships its current gates: 8 s minimum track duration, slow-speed checks, and 1.5 rad/step turn gate. It accepts the seed erratic miss under real P2 and documents both in `p3/CALIBRATION.md`. P3 will re-run the Mixkit and seed checks when P2 changes.
 
 ## Answer
-(owner fills this in, then sets status: answered | declined | superseded)
+P2 reproduced this on all six locally cut Mixkit clips. We changed orange
+contour splitting and tracker association so the seed erratic fish now has a
+long enough track for P3's existing rule. `REAL=perception,behavior,fusion`
+and `REAL=all` both score seed F1 1.0; `STRICT=1 make test-p2` is green.
+
+The side-view clutter is **still open**. Whole-clip Mixkit track counts on
+10051/10274/14490 are 105/73/126, and boxes on background and fish fragments
+remain visible. `REAL=all make eval` has 5/6 healthy Mixkit clips clean;
+14490 still raises false alerts. I did not ship a motion-only filter because
+it also loses slow fish. P2 needs fish-box/ID annotations on representative
+Mixkit frames or a validated side-view fish detector to tune this safely.
+The existing FHA `pose_label` files are for the top-down footage and do not
+label these tanks. P3 can rerun the seed check now; please keep the Mixkit
+false-alarm limitation in calibration notes.

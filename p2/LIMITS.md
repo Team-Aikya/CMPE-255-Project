@@ -34,9 +34,22 @@ Known risks to check on real clips:
   `data/p2/fha_350761_t60s_current.jpg`.
 - Full-clip track counts range from 16 to 30 for roughly 15 visible fish;
   these include ID fragmentation and cannot be interpreted as fish counts.
-- The seed benchmark records 11 ID switches across 10 clips (mean 1.1),
+- The seed benchmark records 8 ID switches across 10 clips (mean 0.8),
   within the P2-04 target of at most 2 per clip. All ten seed clips
-  have a track count within one of ground truth.
+  have a track count within one of ground truth. Splitting touching orange
+  contours and rebalancing tracker association restored the seed
+  `erratic_swimming` alert under `REAL=perception,behavior,fusion` and
+  `REAL=all` (seed F1 1.0). The erratic fish still has some ID switches;
+  its longest correctly associated track is long enough for P3's gate.
+- Six healthy side-view Mixkit clips were checked. At frame 50, boxes on
+  `mixkit_10274`, `mixkit_14490`, and `mixkit_10051` visibly include rocks,
+  gravel, plants, and fragments of fish. Whole-clip track counts are 73,
+  126, and 105 respectively. `mixkit_14490` still triggers false behavior
+  alerts. These clips have healthy/normal labels but no fish-box or ID labels,
+  so the detector's precision and tracking accuracy there cannot be scored.
+  This is the outstanding P2-06 problem. Simple frame motion or static-area
+  filtering also suppressed slow fish and did not cleanly reject moving
+  plants, so the current code does not apply that unreliable filter.
 - The ten real clips are unlabeled. The separate FHA-MTT `pose_label` folder
   is not present in this checkout, and its source-frame to crop mapping has
   not been verified. We measured robustness and visual examples, not real-video
@@ -46,6 +59,6 @@ P3 and P4 can consume the `TrackSet` through `REAL=perception` and the shared
 pipeline. Per-clip outputs are generated in `data/p2/<clip_id>.json` by
 `python -m p2.eval_tracking`; those files and screenshots are gitignored and
 must be regenerated locally. P3 should not evaluate surface or bottom
-behavior in this top-down view. P4 should treat merged/partial boxes as weak
-crops and inspect snapshots before interpreting visual findings.
+behavior in the top-down FHA view. P4 should treat merged/partial boxes as
+weak crops and inspect snapshots before interpreting visual findings.
 

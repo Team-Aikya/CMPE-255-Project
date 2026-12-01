@@ -36,7 +36,7 @@
   - Files: `p2/perception.py`.
   - Behavior: iterate frames with the stride, detect, track, convert to `TrackSet` with meta. Wrap the whole body so any internal error returns an empty valid `TrackSet` (log the message into `meta["error"]`). Re-number track ids from 1. Clamp boxes to [0,1].
   - Acceptance: `STRICT=1 make test-p2` green; `make test-integration MEMBER=p2` green; `REAL=perception make eval` runs without stage errors.
-- [x] **P2-06** Real-video robustness
+- [ ] **P2-06** Real-video robustness (FHA run complete; Mixkit side-view clutter remains open)
   - Files: `p2/config.py`, `p2/detector.py`, tests as needed (use small synthetic perturbations; do not commit videos).
   - Behavior: handle water-surface glare/reflections, plants/decoration (static clutter should be ignored), lighting change (slow), camera noise, different resolutions/fps, vertical videos, a video with no fish (return empty). Document known failure modes in `p2/LIMITS.md`.
   - Acceptance: run on every real clip P1 provides in `resources/videos/`; write `data/p2/tracking.md` with per-clip track count, mean track length, and 3 hand-checked screenshots described in text. No exceptions on any file.
@@ -60,7 +60,7 @@
 - [x] `STRICT=1 make test-p2` green
 - [x] `make test-integration MEMBER=p2` green
 - [x] `REAL=perception make eval` runs with 0 stage errors
-- [x] all P2-xx boxes above ticked
+- [ ] all P2-xx boxes above ticked (P2-06 remains open)
 - [x] `p2/requirements.txt` lists every extra library you import; `make setup` works from a clean clone
 - [x] `p2/LIMITS.md` written (known failure modes)
 - [x] only P2-owned code and permitted mailbox files changed; no weights/videos committed
