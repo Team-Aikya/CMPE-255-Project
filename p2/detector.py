@@ -211,3 +211,100 @@ class FishDetector:
         ab = max(0.0, b.x2 - b.x1) * max(0.0, b.y2 - b.y1)
         return inter / (aa + ab - inter) if aa + ab - inter > 0 else 0.0
 
+
+class TemporalFishDetector:
+    """Foreground detector for crowded side tanks with a stable camera."""
+
+    def __init__(self, background: Any) -> None:
+        self.background = background
+
+    def detect(self, frame: Any) -> list[Detection]:
+        try:
+            import cv2
+            import numpy as np
+
+            if frame is None or getattr(frame, 'shape', None) != self.background.shape:
+                return []
+            h, w = frame.shape[:2]
+            diff = np.max(cv2.absdiff(frame, self.background), axis=2)
+            mask = np.where(diff >= config.TEMPORAL_FOREGROUND_DIFF,
+                            255, 0).astype(np.uint8)
+            opened = cv2.getStructuringElement(cv2.MORPH_ELLIPSE,
+                                                (config.TEMPORAL_OPEN_KERNEL,
+                                                 config.TEMPORAL_OPEN_KERNEL))
+            closed = cv2.getStructuringElement(cv2.MORPH_ELLIPSE,
+                                                (config.TEMPORAL_CLOSE_KERNEL,
+                                                 config.TEMPORAL_CLOSE_KERNEL))
+            mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, opened)
+            mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, closed)
+            contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            out = []
+            for contour in contours:
+                min_area = (config.TEMPORAL_MIN_CONTOUR_AREA * w * h /
+                            config.TEMPORAL_REFERENCE_AREA)
+                if cv2.contourArea(contour) < min_area:
+                    continue
+                x, y, bw, bh = cv2.boundingRect(contour)
+                if (bw * bh > config.TEMPORAL_MAX_BOX_AREA_FRAC * w * h or
+                        max(bw, bh) < config.MIN_FISH_MAJOR_PX):
+                    continue
+                out.append(Detection(x / w, y / h, (x + bw) / w,
+                                     (y + bh) / h, config.TEMPORAL_CONF))
+            return out
+        except Exception:
+            return []
+
+
+class WorldFishDetector:
+    """ONNX fish-only detector; model loading is optional and local."""
+
+    def __init__(self, model_path: str, conf_threshold: float = config.WORLD_CONF_THRESHOLD) -> None:
+        import cv2
+
+        self.net = cv2.dnn.readNetFromONNX(model_path)
+        self.conf_threshold = conf_threshold
+
+    def detect(self, frame: Any) -> list[Detection]:
+        try:
+            import cv2
+
+            if frame is None or getattr(frame, "ndim", 0) != 3:
+                return []
+            h, w = frame.shape[:2]
+            if h < 2 or w < 2:
+                return []
+            size = config.WORLD_INPUT_SIZE
+            scale = min(size / w, size / h)
+            resized_w, resized_h = round(w * scale), round(h * scale)
+            resized = cv2.resize(frame, (resized_w, resized_h))
+            left = (size - resized_w) // 2
+            top = (size - resized_h) // 2
+            padded = cv2.copyMakeBorder(
+                resized, top, size - resized_h - top,
+                left, size - resized_w - left,
+                cv2.BORDER_CONSTANT, value=(114, 114, 114))
+            self.net.setInput(cv2.dnn.blobFromImage(
+                padded, 1 / 255, (size, size), swapRB=True))
+            output = self.net.forward()
+            # Exported fish-only YOLO-Worldv2: [batch, cx/cy/w/h/conf, candidates].
+            predictions = output[0].T
+            selected = predictions[predictions[:, 4] >= self.conf_threshold]
+            boxes = [[int(cx - bw / 2), int(cy - bh / 2), int(bw), int(bh)]
+                     for cx, cy, bw, bh, _ in selected]
+            kept = cv2.dnn.NMSBoxes(boxes, selected[:, 4].tolist(),
+                                    self.conf_threshold, config.WORLD_NMS_IOU)
+            out = []
+            for index in kept:
+                x, y, bw, bh = boxes[int(index)]
+                x1 = max(0.0, (x - left) / scale)
+                y1 = max(0.0, (y - top) / scale)
+                x2 = min(float(w), (x + bw - left) / scale)
+                y2 = min(float(h), (y + bh - top) / scale)
+                if x2 <= x1 or y2 <= y1:
+                    continue
+                out.append(Detection(x1 / w, y1 / h, x2 / w, y2 / h,
+                                     float(selected[int(index), 4])))
+            return out
+        except Exception:
+            return []
+

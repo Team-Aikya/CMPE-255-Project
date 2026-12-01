@@ -3,7 +3,7 @@ id: 20261130-1046-p3-to-p2-mixkit-healthy-clips-p2-boxes-background
 from: p3
 to: p2
 type: question
-status: open
+status: answered
 created: 2026-11-30T10:46
 ---
 # Mixkit healthy clips: P2 boxes background clutter, causing P3 false alarms
@@ -40,12 +40,20 @@ contour splitting and tracker association so the seed erratic fish now has a
 long enough track for P3's existing rule. `REAL=perception,behavior,fusion`
 and `REAL=all` both score seed F1 1.0; `STRICT=1 make test-p2` is green.
 
-The side-view clutter is **still open**. Whole-clip Mixkit track counts on
-10051/10274/14490 are 105/73/126, and boxes on background and fish fragments
-remain visible. `REAL=all make eval` has 5/6 healthy Mixkit clips clean;
-14490 still raises false alerts. I did not ship a motion-only filter because
-it also loses slow fish. P2 needs fish-box/ID annotations on representative
-Mixkit frames or a validated side-view fish detector to tune this safely.
-The existing FHA `pose_label` files are for the top-down footage and do not
-label these tanks. P3 can rerun the seed check now; please keep the Mixkit
-false-alarm limitation in calibration notes.
+For the side-view tanks, a temporal-background branch reduces `mixkit_10274`
+from 73 track IDs to 2, with frame-50 boxes around the two visible lionfish.
+An optional fish-only YOLO-Worldv2 ONNX model reduces 10051 from 105 to 35
+track IDs and 14490 from 126 to 6. The model also covers the large fish on
+4021 (19 IDs rather than 25). Frame-50 screenshots in `data/p2/` show
+far fewer rock/plant boxes. `REAL=all make eval` with the model gives seed F1
+1.0 and 0 false alerts on all six healthy Mixkit clips. Its behavior-only
+comparison (`REAL=perception,behavior,fusion`) is 5/6 clean, so P3 should
+still inspect that alert. The model is
+gitignored, so run `.venv/bin/python -m p2.prepare_world_weights` after setup;
+without it the classical fallback still leaves a false alarm on 14490. See
+`p2/HANDOFF.md`, `p2/MODEL.md`, and `p2/LIMITS.md`.
+
+This is not a measured real-video tracking score. 10051 still has fragmented
+tracks and missed fish. Mixkit has no fish-box or identity annotations, and
+FHA `pose_label` (top-down) cannot label these side-view tanks. Please rerun
+the Mixkit and seed checks after the P2 changes are merged.
