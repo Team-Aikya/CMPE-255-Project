@@ -258,10 +258,11 @@ class TemporalFishDetector:
 class WorldFishDetector:
     """ONNX fish-only detector; model loading is optional and local."""
 
-    def __init__(self, model_path: str) -> None:
+    def __init__(self, model_path: str, conf_threshold: float = config.WORLD_CONF_THRESHOLD) -> None:
         import cv2
 
         self.net = cv2.dnn.readNetFromONNX(model_path)
+        self.conf_threshold = conf_threshold
 
     def detect(self, frame: Any) -> list[Detection]:
         try:
@@ -287,11 +288,11 @@ class WorldFishDetector:
             output = self.net.forward()
             # Exported fish-only YOLO-Worldv2: [batch, cx/cy/w/h/conf, candidates].
             predictions = output[0].T
-            selected = predictions[predictions[:, 4] >= config.WORLD_CONF_THRESHOLD]
+            selected = predictions[predictions[:, 4] >= self.conf_threshold]
             boxes = [[int(cx - bw / 2), int(cy - bh / 2), int(bw), int(bh)]
                      for cx, cy, bw, bh, _ in selected]
             kept = cv2.dnn.NMSBoxes(boxes, selected[:, 4].tolist(),
-                                    config.WORLD_CONF_THRESHOLD, config.WORLD_NMS_IOU)
+                                    self.conf_threshold, config.WORLD_NMS_IOU)
             out = []
             for index in kept:
                 x, y, bw, bh = boxes[int(index)]

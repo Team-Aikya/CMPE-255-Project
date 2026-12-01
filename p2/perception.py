@@ -33,7 +33,10 @@ class Perception(PerceptionInterface):
                     model_path = Path(__file__).parent / 'weights' / config.WORLD_MODEL_FILE
                     if model_path.is_file():
                         try:
-                            self.detector = WorldFishDetector(str(model_path))
+                            confidence = (config.WORLD_CROWDED_CONF_THRESHOLD
+                                          if classical_count >= config.WORLD_CROWDED_CLASSICAL_BOXES
+                                          else config.WORLD_CONF_THRESHOLD)
+                            self.detector = WorldFishDetector(str(model_path), confidence)
                             base_meta['detector'] = 'world_fish_onnx'
                         except Exception:
                             pass  # Keep the offline classical fallback usable.

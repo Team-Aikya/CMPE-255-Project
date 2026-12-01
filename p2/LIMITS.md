@@ -57,18 +57,21 @@ Known risks to check on real clips:
 - The fish-only YOLO-Worldv2 ONNX model, built with `python -m
   p2.prepare_world_weights`, handles crowded side-view scenes when the
   temporal branch is not suitable. It changes full-clip track IDs on
-  `mixkit_10051` from 105 to 29 and `mixkit_14490` from 126 to 7. On
-  frame 50, 10051 has three boxes mostly on fish instead of dozens on
+  `mixkit_10051` from 105 to 35 and `mixkit_14490` from 126 to 6. On
+  frame 50, 10051 has six boxes mostly on fish instead of dozens on
   rocks and wood; some visible fish are still missed or only partly boxed.
-  On 14490, three boxes are on small fish instead of plants. See
+  On 14490, four boxes are on small fish instead of plants. See
   `data/p2/mixkit_10051_current_frame50.jpg` and
   `data/p2/mixkit_14490_current_frame50.jpg`. Track fragmentation remains
-  especially on 10051; 29 IDs must not be interpreted as 29 fish. The
+  especially on 10051; 35 IDs must not be interpreted as 35 fish. The
   model-backed run has no alerts on all six healthy Mixkit clips, but this
   is a false-alarm check, not evidence of detection recall. The local ONNX
   file is gitignored; a clean clone must run the documented builder, or
   it falls back to classical detection, which leaves 14490 falsely alarming.
-  Camera alignment plus temporal differencing and two other public fish
+  Crowded scenes use a 0.10 confidence cutoff for better fish coverage;
+  less crowded scenes use 0.12 to suppress a stationary false box that
+  otherwise raises a `lethargy` alert on 4021. Camera alignment plus
+  temporal differencing and two other public fish
   detectors were tried; they missed fish, so they were rejected.
 - `mixkit_4021` uses the ONNX model too: 19 track IDs instead of 25 with
   classical detection. Frame 50 shows boxes around two large fish and a

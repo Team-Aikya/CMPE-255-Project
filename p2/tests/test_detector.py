@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-from p2.detector import FishDetector
+from p2.detector import FishDetector, WorldFishDetector
 
 
 def test_detector_finds_orange_fish_like_blob():
@@ -60,4 +60,20 @@ def test_detector_keeps_touching_orange_fish_separate():
     assert len(detections) == 4
     assert len(upper) == 2
     assert upper[0].x2 <= upper[1].x1 or upper[1].x2 <= upper[0].x1
+
+
+def test_world_detector_confidence_filters_weak_static_proposals(monkeypatch):
+    class FakeNet:
+        def setInput(self, blob):
+            pass
+
+        def forward(self):
+            # Fish-only ONNX layout: [batch, cx/cy/w/h/conf, candidates].
+            return np.array([[[100, 400], [100, 400], [60, 60],
+                              [30, 30], [0.11, 0.35]]], dtype=np.float32)
+
+    monkeypatch.setattr(cv2.dnn, "readNetFromONNX", lambda _: FakeNet())
+    frame = np.zeros((640, 640, 3), dtype=np.uint8)
+    assert len(WorldFishDetector("unused.onnx", 0.10).detect(frame)) == 2
+    assert len(WorldFishDetector("unused.onnx", 0.12).detect(frame)) == 1
 
