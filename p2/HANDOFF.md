@@ -14,7 +14,7 @@ P2 provides the real perception stage used by the shared pipeline. P3 and P4 can
 
 ## How to use it
 
-From the repository root on `feature/p2-perception` (or after this branch is merged into `develop`):
+From the repository root after pulling `develop` (or on `feature/p2-perception`):
 
 ```sh
 make setup
@@ -48,6 +48,6 @@ P3 tracks and P4 crops.
 
 ## Validation and limits
 
-On 2026-12-01, `STRICT=1 make test-p2` passed 18 tests, P2 integration passed 11, and the full suite passed 129 with one optional Streamlit test skipped using `OPENCV_VIDEOIO_PRIORITY_AVFOUNDATION=0 make test-all` on this macOS machine. Without that override, a P1 renderer test writes an empty MP4; the reproducible report and workaround are in `questions/to-p1/20261201-1143-p2-to-p1-macos-renderer-test-writes-empty-mp4-wit.md`. `REAL=all make eval` processed all 16 local real clips with zero stage errors, seed F1 of 1.0, and six of six healthy Mixkit clips alert-free. On ten labeled synthetic seed clips, P2 measured 0.979 precision, 0.876 recall, 8 ID switches total (0.8 per clip), and track counts within one of ground truth on all ten clips. The 60-second synthetic speed check processed 300 sampled frames in about 1.3 seconds on the measured machine.
+On 2026-12-01, after the P2 merge into `develop`, `STRICT=1 make test-p2` passed 18 tests, P2 integration passed 11, and the full suite passed 129 with one optional Streamlit test skipped using `OPENCV_VIDEOIO_PRIORITY_AVFOUNDATION=0 make test-all` on this macOS machine. Without that override, a P1 renderer test writes an empty MP4; the reproducible report and workaround are in `questions/to-p1/20261201-1143-p2-to-p1-macos-renderer-test-writes-empty-mp4-wit.md`. `REAL=all make eval` processed all 16 local real clips with zero stage errors, seed F1 of 1.0, and six of six healthy Mixkit clips alert-free. On ten labeled synthetic seed clips, P2 measured 0.979 precision, 0.876 recall, 8 ID switches total (0.8 per clip), and track counts within one of ground truth on all ten clips. The 60-second synthetic speed check processed 300 sampled frames in about 1.3 seconds on the measured machine.
 
 The ten FHA-MTT clips produce roughly 16–29 track IDs for about 15 visible fish each. With the local ONNX model, `mixkit_10051`, `mixkit_10274`, `mixkit_14490`, and `mixkit_4021` produce 35, 2, 6, and 19 track IDs. These are **not** fish counts or real tracking accuracy scores. Four frame-50 screenshots in `data/p2/` are described in `data/p2/tracking.md`. All six healthy Mixkit clips are alert-free in the local `REAL=all make eval`; the `REAL=perception,behavior,fusion` comparison is 5/6 clean, so P3 should still inspect its one behavior alert. Without the ONNX model the fallback remains usable but only five of six are clean in the full pipeline. The FHA clips lack fish-level labels, and the separate `resources/videos/fha_mtt/extracted/FHA-MTT_data/pose_label/` folder is not present locally, so no FHA labeled recall check was possible. Side-view Mixkit fish-box labels are also absent. See `p2/LIMITS.md` for the visually checked frames and remaining failures. P2 does not own behavior rules, disease classification, alert fusion, or the scorecard.
