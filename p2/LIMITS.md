@@ -82,7 +82,7 @@ Known risks to check on real clips:
   identity accuracy cannot be scored. The FHA `pose_label` folder is
   unavailable locally. Additional labeled images would be required to
   measure and improve real tracking accuracy reliably.
-- The ten real clips are unlabeled. The separate FHA-MTT `pose_label` folder
+- The ten FHA-MTT clips are unlabeled in the local benchmark. The separate FHA-MTT `pose_label` folder
   is not present in this checkout, and its source-frame to crop mapping has
   not been verified. We measured robustness and visual examples, not real-video
   detection recall, ID accuracy, or disease/behavior accuracy.

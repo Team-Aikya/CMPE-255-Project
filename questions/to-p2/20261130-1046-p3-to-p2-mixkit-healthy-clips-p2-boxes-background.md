@@ -56,4 +56,4 @@ without it the classical fallback still leaves a false alarm on 14490. See
 This is not a measured real-video tracking score. 10051 still has fragmented
 tracks and missed fish. Mixkit has no fish-box or identity annotations, and
 FHA `pose_label` (top-down) cannot label these side-view tanks. Please rerun
-the Mixkit and seed checks after the P2 changes are merged.
+the Mixkit and seed checks against the P2 changes now merged into `develop`.
