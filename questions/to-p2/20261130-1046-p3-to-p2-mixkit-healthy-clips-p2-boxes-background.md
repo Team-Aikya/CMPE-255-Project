@@ -45,10 +45,10 @@ from 73 track IDs to 2, with frame-50 boxes around the two visible lionfish.
 An optional fish-only YOLO-Worldv2 ONNX model reduces 10051 from 105 to 35
 track IDs and 14490 from 126 to 6. The model also covers the large fish on
 4021 (19 IDs rather than 25). Frame-50 screenshots in `data/p2/` show
-far fewer rock/plant boxes. `REAL=all make eval` with the model gives seed F1
-1.0 and 0 false alerts on all six healthy Mixkit clips. Its behavior-only
-comparison (`REAL=perception,behavior,fusion`) is 5/6 clean, so P3 should
-still inspect that alert. The model is
+far fewer rock/plant boxes. Fresh `REAL=all make eval` and
+`REAL=perception,behavior,fusion make eval` runs with the model both give seed
+F1 1.0, zero stage errors, and 6/6 healthy Mixkit clips clean. The scorecard's
+"By mode" section keeps historical results until each mode is rerun. The model is
 gitignored, so run `.venv/bin/python -m p2.prepare_world_weights` after setup;
 without it the classical fallback still leaves a false alarm on 14490. See
 `p2/HANDOFF.md`, `p2/MODEL.md`, and `p2/LIMITS.md`.
