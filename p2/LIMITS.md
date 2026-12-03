@@ -73,6 +73,15 @@ Known risks to check on real clips:
   otherwise raises a `lethargy` alert on 4021. Camera alignment plus
   temporal differencing and two other public fish
   detectors were tried; they missed fish, so they were rejected.
+- A closer manual check of the annotated `mixkit_10051` video found actual
+  wrong-object tracking. At frame 0 the model proposes boxes on a reflection
+  and a rock, and those background proposals survive as tracks while some
+  real fish detections do not last long enough to survive track filtering.
+  At frame 50 P2 has six current boxes, but the P1 annotated video displays
+  ten because its renderer can hold four older boxes for up to 1.5 seconds.
+  A box that lingers behind a fast fish is a display/track-gap effect; a box
+  on rock or reflection is a P2 false detection. The zero-alert result must
+  not be interpreted as correct fish identities or complete fish coverage.
 - `mixkit_4021` uses the ONNX model too: 19 track IDs instead of 25 with
   classical detection. Frame 50 shows boxes around two large fish and a
   partial fish at the right edge; one small bottom-left plant area is still
