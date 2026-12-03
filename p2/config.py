@@ -84,3 +84,7 @@ WORLD_STRONG_SHORT_CONF = 0.40
 WORLD_STRONG_SHORT_AREA = 0.04
 # Do not invent boxes between distant model observations in a busy tank.
 WORLD_MAX_INTERPOLATION_JUMP = 0.12
+# In crowded large-fish scenes a foreground fish can cover two predicted
+# centers. Keep only large, confident model boxes through the merge guard.
+WORLD_STRONG_AMBIGUOUS_CONF = 0.30
+WORLD_STRONG_AMBIGUOUS_AREA = 0.08

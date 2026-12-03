@@ -76,3 +76,7 @@ These real clips have no fish boxes
 or identity labels, so track counts and visual checks are proxies, not
 precision, recall, IDF1, or a universal model ranking. Reconsider after
 fish-level labels and separate calibration of `m` thresholds are available.
+
+The `s` versus `m` numbers above were measured before the 2026-12-03
+crowded-scene tracker tuning. The default remains `s`; do not compare those
+historical track counts with current runs without rerunning both sizes.
