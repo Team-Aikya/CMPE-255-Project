@@ -164,6 +164,11 @@ def main():
                 checked.append(f"- `{name}`: Inspect the first-frame fish boxes "
                                "against the nearby rocks and reflections. "
                                "Some visible fish may still have no lasting track.")
+            name = _save_checked_frame(clip, tracks, 100)
+            if name:
+                checked.append(f"- `{name}`: Check the large foreground fish "
+                               "and overlapping fish in the crowded tank. "
+                               "This frame previously lost the foreground box.")
     if checked:
         lines += ["", "## Hand-checked side-view frames", "", *checked,
                   "", "These are visual checks, not fish-level ground truth. Mixkit clips "

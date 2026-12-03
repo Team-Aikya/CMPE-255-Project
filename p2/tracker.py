@@ -40,12 +40,16 @@ class FishTracker:
     def __init__(self, max_gap: int = config.MAX_GAP, min_track_len: int = config.MIN_TRACK_LEN,
                  strong_short_conf: float | None = None,
                  strong_short_area: float = 0.0,
-                 max_interpolation_jump: float | None = None) -> None:
+                 max_interpolation_jump: float | None = None,
+                 strong_ambiguous_conf: float | None = None,
+                 strong_ambiguous_area: float = 0.0) -> None:
         self.max_gap = max(0, int(max_gap))
         self.min_track_len = max(1, int(min_track_len))
         self.strong_short_conf = strong_short_conf
         self.strong_short_area = strong_short_area
         self.max_interpolation_jump = max_interpolation_jump
+        self.strong_ambiguous_conf = strong_ambiguous_conf
+        self.strong_ambiguous_area = strong_ambiguous_area
         self._states: list[_State] = []
         self._next_id = 1
         self._frames: list[tuple[int, float]] = []
@@ -87,7 +91,13 @@ class FishTracker:
                 return
             self._frames.append((frame_idx, t))
             active = [s for s in self._states if not s.closed]
-            dets = [det for det in dets if not self._ambiguous_merged_box(det, active, frame_idx)]
+            # A strong, large model box may be one foreground fish crossing
+            # two tracks. Preserve that observation; discard weak merges.
+            dets = [det for det in dets if (
+                self.strong_ambiguous_conf is not None and
+                det.conf >= self.strong_ambiguous_conf and
+                (det.x2 - det.x1) * (det.y2 - det.y1) >= self.strong_ambiguous_area
+            ) or not self._ambiguous_merged_box(det, active, frame_idx)]
             costs: list[list[float]] = []
             for si, state in enumerate(active):
                 if state.last is None:

@@ -54,7 +54,10 @@ class Perception(PerceptionInterface):
                 strong_short_conf=(config.WORLD_STRONG_SHORT_CONF if crowded_world else None),
                 strong_short_area=config.WORLD_STRONG_SHORT_AREA,
                 max_interpolation_jump=(config.WORLD_MAX_INTERPOLATION_JUMP
-                                        if crowded_world else None))
+                                        if crowded_world else None),
+                strong_ambiguous_conf=(config.WORLD_STRONG_AMBIGUOUS_CONF
+                                       if crowded_world else None),
+                strong_ambiguous_area=config.WORLD_STRONG_AMBIGUOUS_AREA)
             processed = 0
             for frame_idx, t, frame in clip.iter_frames(stride):
                 processed += 1

@@ -38,6 +38,33 @@ def test_crowded_tracker_does_not_invent_boxes_between_distant_observations():
     assert [b.frame_idx for b in tracks[0].boxes] == [0, 2]
 
 
+def test_world_tracker_keeps_strong_large_box_over_crowded_fish():
+    tracker = FishTracker(max_gap=1, min_track_len=1,
+                          strong_ambiguous_conf=.30, strong_ambiguous_area=.08)
+    for frame in range(2):
+        tracker.update([
+            Detection(.10, .20, .22, .40, .4),
+            Detection(.35, .20, .47, .40, .4),
+        ], frame, frame * .2)
+    large = Detection(.08, .10, .52, .60, .35)
+    tracker.update([large], 2, .4)
+    tracks = tracker.finish()
+    assert any(any(b.frame_idx == 2 and b.x1 == large.x1 for b in tr.boxes)
+               for tr in tracks)
+
+
+def test_world_tracker_still_rejects_weak_merged_box():
+    tracker = FishTracker(max_gap=1, min_track_len=1,
+                          strong_ambiguous_conf=.30, strong_ambiguous_area=.08)
+    for frame in range(2):
+        tracker.update([
+            Detection(.10, .20, .22, .40, .4),
+            Detection(.35, .20, .47, .40, .4),
+        ], frame, frame * .2)
+    tracker.update([Detection(.08, .10, .52, .60, .2)], 2, .4)
+    assert all(all(b.frame_idx != 2 for b in tr.boxes) for tr in tracker.finish())
+
+
 def test_tracker_keeps_id_and_interpolates_short_gap():
     tracker = FishTracker(max_gap=2, min_track_len=2)
     tracker.update([Detection(.1, .1, .2, .2, .9)], 0, 0.0)
