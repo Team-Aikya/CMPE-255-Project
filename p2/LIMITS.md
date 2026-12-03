@@ -57,13 +57,13 @@ Known risks to check on real clips:
 - The fish-only YOLO-Worldv2 ONNX model, built with `python -m
   p2.prepare_world_weights`, handles crowded side-view scenes when the
   temporal branch is not suitable. It changes full-clip track IDs on
-  `mixkit_10051` from 105 to 35 and `mixkit_14490` from 126 to 6. On
-  frame 50, 10051 has six boxes mostly on fish instead of dozens on
+  `mixkit_10051` from 105 to 26 and `mixkit_14490` from 126 to 6. On
+  frame 50, 10051 has five boxes mostly on fish instead of dozens on
   rocks and wood; some visible fish are still missed or only partly boxed.
   On 14490, four boxes are on small fish instead of plants. See
   `data/p2/mixkit_10051_current_frame50.jpg` and
   `data/p2/mixkit_14490_current_frame50.jpg`. Track fragmentation remains
-  especially on 10051; 35 IDs must not be interpreted as 35 fish. The
+  especially on 10051; 26 IDs must not be interpreted as 26 fish. The
   model-backed run has no alerts on all six healthy Mixkit clips, but this
   is a false-alarm check, not evidence of detection recall. The local ONNX
   file is gitignored; a clean clone must run the documented builder, or
@@ -73,15 +73,23 @@ Known risks to check on real clips:
   otherwise raises a `lethargy` alert on 4021. Camera alignment plus
   temporal differencing and two other public fish
   detectors were tried; they missed fish, so they were rejected.
-- A closer manual check of the annotated `mixkit_10051` video found actual
-  wrong-object tracking. At frame 0 the model proposes boxes on a reflection
-  and a rock, and those background proposals survive as tracks while some
-  real fish detections do not last long enough to survive track filtering.
-  At frame 50 P2 has six current boxes, but the P1 annotated video displays
-  ten because its renderer can hold four older boxes for up to 1.5 seconds.
-  A box that lingers behind a fast fish is a display/track-gap effect; a box
-  on rock or reflection is a P2 false detection. The zero-alert result must
-  not be interpreted as correct fish identities or complete fish coverage.
+- A closer manual check of `mixkit_10051` had found boxes on reflection and
+  rock at frame 0. The new size filter activates only when confident model
+  boxes show that fish in the crowded scene are large; it rejects proposals
+  smaller than 12% of their median area. A clearly large fish track may also
+  survive with four strong detections instead of five, which restores a
+  second real fish box at frame 0 without reviving the small rock boxes.
+  The two surviving first-frame boxes cover fish, and sampled frames 50, 100,
+  and 150 show fewer background
+  boxes (`data/p2/mixkit_10051_current_frame0.jpg` and frame-50 image above).
+  Some real fish still lack lasting tracks or complete boxes, and identity
+  switches remain possible. P2 now skips interpolated boxes across large
+  jumps between observations in this crowded mode, since those boxes can
+  appear to float through the background. At frame 50 P2 has five current boxes, but the P1
+  annotated video displays nine because its renderer can hold four older
+  boxes for up to 1.5 seconds. A lingering box is a display/track-gap effect;
+  any box on rock or reflection is a P2 false detection. Zero health alerts
+  do not establish accurate fish identities or complete fish coverage.
 - `mixkit_4021` uses the ONNX model too: 19 track IDs instead of 25 with
   classical detection. Frame 50 shows boxes around two large fish and a
   partial fish at the right edge; one small bottom-left plant area is still

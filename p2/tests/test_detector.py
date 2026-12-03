@@ -77,3 +77,26 @@ def test_world_detector_confidence_filters_weak_static_proposals(monkeypatch):
     assert len(WorldFishDetector("unused.onnx", 0.10).detect(frame)) == 2
     assert len(WorldFishDetector("unused.onnx", 0.12).detect(frame)) == 1
 
+
+def test_world_detector_rejects_tiny_clutter_only_beside_large_fish(monkeypatch):
+    class FakeNet:
+        def __init__(self, large_width):
+            self.large_width = large_width
+
+        def setInput(self, blob):
+            pass
+
+        def forward(self):
+            width = self.large_width
+            return np.array([[[150, 450, 300], [150, 450, 300],
+                              [width, width, 20], [width, width, 20],
+                              [0.4, 0.35, 0.2]]], dtype=np.float32)
+
+    frame = np.zeros((640, 640, 3), dtype=np.uint8)
+    monkeypatch.setattr(cv2.dnn, "readNetFromONNX", lambda _: FakeNet(180))
+    assert len(WorldFishDetector("unused.onnx", 0.1).detect(frame)) == 3
+    assert len(WorldFishDetector("unused.onnx", 0.1, True).detect(frame)) == 2
+
+    monkeypatch.setattr(cv2.dnn, "readNetFromONNX", lambda _: FakeNet(40))
+    assert len(WorldFishDetector("unused.onnx", 0.1, True).detect(frame)) == 3
+

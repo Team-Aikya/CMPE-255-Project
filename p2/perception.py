@@ -21,6 +21,7 @@ class Perception(PerceptionInterface):
         base_meta = {"detector": "classical", "stride": 1, "n_frames_processed": 0}
         try:
             side_view = getattr(clip, 'meta', {}).get('view') == 'side'
+            crowded_world = False
             # Background state belongs to one clip. The split calibrated on
             # orange seed fish increases fragments in textured side tanks.
             self.detector = FishDetector(preserve_orange_gaps=not side_view)
@@ -33,10 +34,13 @@ class Perception(PerceptionInterface):
                     model_path = Path(__file__).parent / 'weights' / config.WORLD_MODEL_FILE
                     if model_path.is_file():
                         try:
+                            crowded = classical_count >= config.WORLD_CROWDED_CLASSICAL_BOXES
                             confidence = (config.WORLD_CROWDED_CONF_THRESHOLD
-                                          if classical_count >= config.WORLD_CROWDED_CLASSICAL_BOXES
+                                          if crowded
                                           else config.WORLD_CONF_THRESHOLD)
-                            self.detector = WorldFishDetector(str(model_path), confidence)
+                            self.detector = WorldFishDetector(str(model_path), confidence,
+                                                              filter_small_clutter=crowded)
+                            crowded_world = crowded
                             base_meta['detector'] = 'world_fish_onnx'
                         except Exception:
                             pass  # Keep the offline classical fallback usable.
@@ -45,7 +49,12 @@ class Perception(PerceptionInterface):
             min_track_len = (config.WORLD_MIN_TRACK_LEN
                              if base_meta['detector'] == 'world_fish_onnx'
                              else config.MIN_TRACK_LEN)
-            tracker = FishTracker(max_gap=config.MAX_GAP, min_track_len=min_track_len)
+            tracker = FishTracker(
+                max_gap=config.MAX_GAP, min_track_len=min_track_len,
+                strong_short_conf=(config.WORLD_STRONG_SHORT_CONF if crowded_world else None),
+                strong_short_area=config.WORLD_STRONG_SHORT_AREA,
+                max_interpolation_jump=(config.WORLD_MAX_INTERPOLATION_JUMP
+                                        if crowded_world else None))
             processed = 0
             for frame_idx, t, frame in clip.iter_frames(stride):
                 processed += 1

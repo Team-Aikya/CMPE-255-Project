@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import NamedTuple, Any
+from statistics import median
 
 from p2 import config
 
@@ -258,11 +259,13 @@ class TemporalFishDetector:
 class WorldFishDetector:
     """ONNX fish-only detector; model loading is optional and local."""
 
-    def __init__(self, model_path: str, conf_threshold: float = config.WORLD_CONF_THRESHOLD) -> None:
+    def __init__(self, model_path: str, conf_threshold: float = config.WORLD_CONF_THRESHOLD,
+                 filter_small_clutter: bool = False) -> None:
         import cv2
 
         self.net = cv2.dnn.readNetFromONNX(model_path)
         self.conf_threshold = conf_threshold
+        self.filter_small_clutter = filter_small_clutter
 
     def detect(self, frame: Any) -> list[Detection]:
         try:
@@ -304,6 +307,15 @@ class WorldFishDetector:
                     continue
                 out.append(Detection(x1 / w, y1 / h, x2 / w, y2 / h,
                                      float(selected[int(index), 4])))
+            if self.filter_small_clutter:
+                reference_areas = [(d.x2 - d.x1) * (d.y2 - d.y1) for d in out
+                                   if d.conf >= config.WORLD_REFERENCE_CONF]
+                if reference_areas:
+                    typical_area = median(reference_areas)
+                    if typical_area >= config.WORLD_LARGE_FISH_MEDIAN_AREA:
+                        minimum_area = config.WORLD_MIN_RELATIVE_AREA * typical_area
+                        out = [d for d in out if (d.x2 - d.x1) * (d.y2 - d.y1)
+                               >= minimum_area]
             return out
         except Exception:
             return []

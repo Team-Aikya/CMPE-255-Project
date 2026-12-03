@@ -158,8 +158,14 @@ def main():
                     description = (f"Detector differs from the hand-checked {expected} run; "
                                    "inspect this image before using the observation below. " + description)
                 checked.append(f"- `{name}`: {description}")
+        if clip.clip_id == "mixkit_10051":
+            name = _save_checked_frame(clip, tracks, 0)
+            if name:
+                checked.append(f"- `{name}`: Inspect the first-frame fish boxes "
+                               "against the nearby rocks and reflections. "
+                               "Some visible fish may still have no lasting track.")
     if checked:
-        lines += ["", "## Hand-checked side-view frames (frame 50)", "", *checked,
+        lines += ["", "## Hand-checked side-view frames", "", *checked,
                   "", "These are visual checks, not fish-level ground truth. Mixkit clips "
                   "are labeled healthy but have no fish boxes or identity labels."]
     with open(path, "w", encoding="utf-8") as f:

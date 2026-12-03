@@ -2,6 +2,19 @@ from p2.detector import Detection
 from p2.tracker import FishTracker
 
 
+def test_world_tracker_keeps_large_strong_short_fish_but_drops_weak_clutter():
+    tracker = FishTracker(max_gap=2, min_track_len=5,
+                          strong_short_conf=.40, strong_short_area=.04)
+    for frame in range(4):
+        strong = Detection(.10 + .01 * frame, .10, .40 + .01 * frame, .30, .45)
+        clutter = Detection(.70, .70, .75, .75, .20)
+        tracker.update([strong, clutter], frame, frame * .2)
+    tracks = tracker.finish()
+    assert len(tracks) == 1
+    assert [b.frame_idx for b in tracks[0].boxes] == [0, 1, 2, 3]
+    assert tracks[0].boxes[0].x1 == .10
+
+
 def test_sampled_gap_uses_only_observed_grid():
     tracker = FishTracker(max_gap=2, min_track_len=2)
     det = Detection(.1, .1, .2, .2, .9)
@@ -13,6 +26,16 @@ def test_sampled_gap_uses_only_observed_grid():
     assert len(tracks) == 1
     assert [b.frame_idx for b in tracks[0].boxes] == [0, 6, 12, 18]
     assert [b.t for b in tracks[0].boxes] == [0., .2, .4, .6]
+
+
+def test_crowded_tracker_does_not_invent_boxes_between_distant_observations():
+    tracker = FishTracker(max_gap=2, min_track_len=2, max_interpolation_jump=.12)
+    tracker.update([Detection(.10, .10, .30, .30, .7)], 0, 0.)
+    tracker.update([], 1, .2)
+    tracker.update([Detection(.25, .10, .45, .30, .7)], 2, .4)
+    tracks = tracker.finish()
+    assert len(tracks) == 1
+    assert [b.frame_idx for b in tracks[0].boxes] == [0, 2]
 
 
 def test_tracker_keeps_id_and_interpolates_short_gap():

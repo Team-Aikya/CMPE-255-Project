@@ -72,6 +72,15 @@ WORLD_INPUT_SIZE = 640
 WORLD_CONF_THRESHOLD = 0.12
 WORLD_CROWDED_CONF_THRESHOLD = 0.10
 WORLD_CROWDED_CLASSICAL_BOXES = 20
+# In crowded tanks with clearly large fish, tiny model proposals are usually
+# rocks, reflections, or fin fragments. Small-fish tanks bypass this filter.
+WORLD_REFERENCE_CONF = 0.25
+WORLD_LARGE_FISH_MEDIAN_AREA = 0.04
+WORLD_MIN_RELATIVE_AREA = 0.12
 WORLD_NMS_IOU = 0.45
 WORLD_MIN_TRACK_LEN = 5
 WORLD_MIN_CLASSICAL_BOXES = 10
+WORLD_STRONG_SHORT_CONF = 0.40
+WORLD_STRONG_SHORT_AREA = 0.04
+# Do not invent boxes between distant model observations in a busy tank.
+WORLD_MAX_INTERPOLATION_JUMP = 0.12
