@@ -42,8 +42,10 @@ and `REAL=all` both score seed F1 1.0; `STRICT=1 make test-p2` is green.
 
 For the side-view tanks, a temporal-background branch reduces `mixkit_10274`
 from 73 track IDs to 2, with frame-50 boxes around the two visible lionfish.
-An optional fish-only YOLO-Worldv2 ONNX model reduces 10051 from 105 to 35
-track IDs and 14490 from 126 to 6. The model also covers the large fish on
+An optional fish-only YOLO-Worldv2 ONNX model with a large-fish size filter
+reduces 10051 from 105 to 26 track IDs and 14490 from 126 to 6. The filter
+removed small rock/reflection boxes visible at frame 0 of 10051, but fish
+coverage and identities are still imperfect. The model also covers the large fish on
 4021 (19 IDs rather than 25). Frame-50 screenshots in `data/p2/` show
 far fewer rock/plant boxes. Fresh `REAL=all make eval` and
 `REAL=perception,behavior,fusion make eval` runs with the model both give seed

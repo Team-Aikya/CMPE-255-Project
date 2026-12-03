@@ -37,9 +37,15 @@ class _State:
 
 
 class FishTracker:
-    def __init__(self, max_gap: int = config.MAX_GAP, min_track_len: int = config.MIN_TRACK_LEN) -> None:
+    def __init__(self, max_gap: int = config.MAX_GAP, min_track_len: int = config.MIN_TRACK_LEN,
+                 strong_short_conf: float | None = None,
+                 strong_short_area: float = 0.0,
+                 max_interpolation_jump: float | None = None) -> None:
         self.max_gap = max(0, int(max_gap))
         self.min_track_len = max(1, int(min_track_len))
+        self.strong_short_conf = strong_short_conf
+        self.strong_short_area = strong_short_area
+        self.max_interpolation_jump = max_interpolation_jump
         self._states: list[_State] = []
         self._next_id = 1
         self._frames: list[tuple[int, float]] = []
@@ -162,7 +168,14 @@ class FishTracker:
         out: list[FishTrack] = []
         for state in self._states:
             if len(state.boxes) < self.min_track_len:
-                continue
+                # Keep a nearly long-enough, clearly large fish when a busy
+                # scene briefly occludes it. Short weak clutter stays out.
+                if (self.strong_short_conf is None or
+                        len(state.boxes) < self.min_track_len - 1 or
+                        not any(b.conf >= self.strong_short_conf and
+                                b.w * b.h >= self.strong_short_area
+                                for b in state.boxes)):
+                    continue
             boxes = self._interpolate(state.boxes)
             out.append(FishTrack(state.track_id, boxes, {"detector": "classical"}))
         return out
@@ -176,7 +189,10 @@ class FishTracker:
             gap = b.frame_idx - a.frame_idx
             missing = [(idx, timestamp) for idx, timestamp in self._frames
                        if a.frame_idx < idx < b.frame_idx]
-            if len(missing) <= self.max_gap:
+            jump = math.hypot(a.cx - b.cx, a.cy - b.cy)
+            if (len(missing) <= self.max_gap and
+                    (self.max_interpolation_jump is None or
+                     jump <= self.max_interpolation_jump)):
                 for idx, timestamp in missing:
                     j = idx - a.frame_idx
                     u = j / gap

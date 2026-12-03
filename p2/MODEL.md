@@ -20,6 +20,15 @@ and no stable temporal-background option. Other clips use the classical or
 temporal detector. A missing or unreadable ONNX file falls back to classical
 detection, which is less reliable on the busy Mixkit tanks. For reproducible
 Mixkit results, every teammate needs the model file or must run the builder.
+In crowded scenes where confident boxes show that fish are large, P2 drops
+tiny model proposals relative to the median fish box size. This suppresses
+small rock/reflection boxes on `mixkit_10051`. Small-fish scenes do not use
+that size filter. A clearly large, high-confidence fish can survive a short
+four-detection track when crowding interrupts it; weak short clutter is still
+discarded. It is still possible to miss fish or swap their IDs.
+In those crowded scenes P2 also avoids interpolating boxes when two
+observations are more than 0.12 apart in normalized image coordinates;
+the observed boxes remain available to downstream stages.
 
 Source: [Ultralytics YOLO-World documentation](https://docs.ultralytics.com/models/yolo-world/)
 and the [official YOLO-World research repository](https://github.com/AILab-CVC/YOLO-World).
