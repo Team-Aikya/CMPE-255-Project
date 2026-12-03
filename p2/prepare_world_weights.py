@@ -1,6 +1,7 @@
 """Build the optional fish-only ONNX detector from public YOLO-Worldv2 weights.
 
 Run once with network access: ``.venv/bin/python -m p2.prepare_world_weights``.
+Use ``--size m`` to export a separate medium checkpoint for comparison.
 Runtime inference uses OpenCV only; the temporary build environment is removed.
 """
 
@@ -36,9 +37,13 @@ def _run(args: list[str], cwd: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="rebuild an existing model")
+    parser.add_argument("--size", choices=("s", "m", "l", "x"), default="s",
+                        help="YOLO-Worldv2 checkpoint size (default: s)")
     args = parser.parse_args()
-    if TARGET.is_file() and not args.force:
-        print(f"Model already exists: {TARGET}")
+    target = (TARGET if args.size == "s" else
+              TARGET.with_name(f"fish_world_{args.size}.onnx"))
+    if target.is_file() and not args.force:
+        print(f"Model already exists: {target}")
         return
 
     scratch = ROOT / "data" / "p2"
@@ -61,21 +66,21 @@ def main() -> None:
 
         build_code = (
             "from ultralytics import YOLO\n"
-            "model = YOLO('yolov8s-worldv2.pt')\n"
+            f"model = YOLO('yolov8{args.size}-worldv2.pt')\n"
             "model.set_classes(['fish'])\n"
             "model.export(format='onnx', imgsz=640, opset=12, simplify=True)\n"
         )
         _run([python, "-c", build_code], work)
-        exported = work / "yolov8s-worldv2.onnx"
+        exported = work / f"yolov8{args.size}-worldv2.onnx"
         if not exported.is_file():
             raise RuntimeError("YOLO-Worldv2 did not produce an ONNX file")
         import cv2
 
         cv2.dnn.readNetFromONNX(str(exported))  # validate on the project runtime
         digest = hashlib.sha256(exported.read_bytes()).hexdigest()
-        TARGET.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(exported, TARGET)
-        print(f"Prepared {TARGET} (SHA-256 {digest})")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(exported, target)
+        print(f"Prepared {target} (SHA-256 {digest})")
 
 
 if __name__ == "__main__":
