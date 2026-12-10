@@ -50,11 +50,11 @@ echo "Build context: $(du -sh "$STAGE" | cut -f1)"
 gcloud builds submit "$STAGE" --project "$PROJECT" --region "$REGION" \
   --config "$ROOT/deploy/cloudbuild.yaml" --substitutions "_IMAGE=$IMAGE"
 
-# 4. Deploy. Public URL; scales to zero when idle; capped at 3 instances to bound cost.
+# 4. Deploy. Public URL; scales to zero when idle; capped at 1 instance.
 gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" \
   --image "$IMAGE" --platform managed --allow-unauthenticated \
   --port 8080 --cpu 2 --memory 4Gi --timeout 3600 \
-  --concurrency 10 --min-instances 0 --max-instances 3 \
+  --concurrency 10 --min-instances 0 --max-instances 1 \
   --session-affinity --cpu-boost
 
 echo
