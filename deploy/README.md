@@ -25,7 +25,7 @@ The script prints the service URL at the end. Re-run it to ship a new version; e
 ## What goes into the image
 
 The repo `.gitignore` excludes the demo videos and model weights, so `deploy.sh` copies a clean build context instead of uploading the repo root:
-`core/`, `p1/`–`p4/`, `requirements.txt`, `tests/fixtures/` (seed clips), `resources/benchmark/` and `resources/videos/*/clips/` (~36 MB).
+`core/`, `p1/`–`p4/`, `requirements.txt`, `tests/fixtures/` (seed clips), `resources/benchmark/`, `resources/videos/*/clips/` (~36 MB) and `docs/metrics/figures/` (images for the "Model & metrics" tab).
 Optional weights are included if present locally: `p2/weights/fish_world.onnx` (see `p2/MODEL.md`) and `p4/weights/model.joblib` (see `p4/weights.md`). Without them those stages use their built-in fallbacks, same as a fresh local clone.
 
 ## Service settings

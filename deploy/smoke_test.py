@@ -26,6 +26,13 @@ real = [s for s in clips.values() if s.startswith("real:")]
 if not real:
     sys.exit("FAIL: no real clips found in the image (resources/videos/*/clips missing?)")
 
+from p1 import model_info  # noqa: E402
+
+figs = [n for n in model_info.CLASSIFIER_FIGURES if model_info.figure_path(n)]
+print(f"{len(figs)}/{len(model_info.CLASSIFIER_FIGURES)} model figures found")
+if not figs:
+    sys.exit("FAIL: no figures for the Model & metrics tab (docs/metrics/figures missing?)")
+
 clip = runner.resolve_clip("seed:mixed_sick_fish")
 report, tracks = runner.analyze(clip, set())
 out = tempfile.mkdtemp()
