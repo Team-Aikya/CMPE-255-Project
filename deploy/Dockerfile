@@ -12,8 +12,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080
 
 # libglib2.0-0: needed by opencv-python-headless at import time.
+# ffmpeg (with libx264): re-encodes annotated videos to browser-playable H.264 (deploy/h264_patch.py).
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libglib2.0-0 \
+    && apt-get install -y --no-install-recommends libglib2.0-0 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -33,4 +34,4 @@ RUN useradd --create-home --uid 1000 app \
 USER app
 
 EXPOSE 8080
-CMD ["sh", "-c", "exec streamlit run p1/app.py --server.port=${PORT} --server.address=0.0.0.0"]
+CMD ["sh", "-c", "exec python deploy/serve.py --server.port=${PORT} --server.address=0.0.0.0"]

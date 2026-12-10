@@ -1,8 +1,7 @@
 """Smoke test run inside the built image by Cloud Build (deploy/cloudbuild.yaml).
 
 Checks that the app imports, the demo clips are present, and an annotated video can be
-rendered end to end with mock stages. Prints which codec the renderer produced, because
-browsers only play H.264 ("avc1"); an "mp4v" result means the UI video will not play.
+rendered end to end with mock stages, as H.264 (browsers will not play the "mp4v" fallback).
 """
 import os
 import sys
@@ -11,11 +10,16 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import cv2  # noqa: E402
 
+import h264_patch  # noqa: E402
+
+shim = h264_patch.install()  # same as deploy/serve.py, before p1.runner is imported
 from p1 import runner  # noqa: E402
 
-print("opencv", cv2.__version__)
+print("opencv", cv2.__version__, "| H.264 shim:", "on" if shim else "off")
 clips = runner.available_clips()
 print(f"{len(clips)} clips available:", ", ".join(sorted(clips)))
 real = [s for s in clips.values() if s.startswith("real:")]
@@ -39,5 +43,5 @@ print(f"annotated video: {os.path.getsize(video)} bytes, {frames} frames, codec 
 if frames <= 0:
     sys.exit("FAIL: annotated video has no frames")
 if codec.lower() not in ("avc1", "h264"):
-    print("WARNING: video is not H.264; browsers may not play it in the UI")
+    sys.exit("FAIL: annotated video is not H.264; browsers will not play it in the UI")
 print("OK")
