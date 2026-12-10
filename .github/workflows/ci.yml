@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r p1/requirements.txt -r p2/requirements.txt -r p3/requirements.txt -r p4/requirements.txt
+      - name: Harness tests (contracts, eval)
+        run: python -m pytest -q tests/harness
+      - name: All member and integration tests (no model weights needed)
+        run: python scripts/run_member_tests.py all
+      - name: Tuning script (quick)
+        run: python scripts/autotune.py --quick
