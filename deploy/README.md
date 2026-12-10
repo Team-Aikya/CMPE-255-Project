@@ -7,7 +7,9 @@ This folder holds everything needed to put the Streamlit demo (`p1/app.py`) on a
 | `deploy.sh` | One command: enables the APIs, stages the build context, builds on Cloud Build, deploys to Cloud Run |
 | `Dockerfile` | Python 3.11 slim image (plus ffmpeg) that serves the app on `$PORT` (8080) via `serve.py` |
 | `cloudbuild.yaml` | Cloud Build steps: build the image, run `smoke_test.py` inside it, push to Artifact Registry |
-| `smoke_test.py` | Fails the build if the app can't import, clips are missing, or the annotated video has no frames; warns if the video isn't H.264 |
+| `smoke_test.py` | Fails the build if the app can't import, clips are missing, or the annotated video has no frames or isn't H.264 |
+| `serve.py` | Container entrypoint: installs the H.264 shim, then runs `streamlit run p1/app.py` |
+| `h264_patch.py` | Temporary shim: the Linux OpenCV wheel can't write H.264, so annotated videos are re-encoded with ffmpeg (browsers don't play `mp4v`). Remove once `p1/render.py` handles this |
 
 ## Deploy
 
