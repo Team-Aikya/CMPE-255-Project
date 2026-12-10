@@ -13,7 +13,7 @@ what is still open.
 | Presentation video (5 to 15 min) | `docs/presentation/` (not made yet; script: [`presentation_script.md`](presentation_script.md)) | **open: record it and add the file or link** |
 | Methodology (CRISP-DM) | [`docs/methodology/CRISP-DM.md`](methodology/CRISP-DM.md) | done |
 | Runnable app with retrain and infer | `make setup`, `streamlit run p1/app.py`; retrain: [`docs/RETRAIN.md`](RETRAIN.md) | infer done; retrain needs the datasets (not in git) |
-| Production demo of the website 
+| Production demo of the website | <https://aquawatch-whnvpqak4q-uc.a.run.app> (Cloud Run; [`deploy/`](../deploy/README.md)) | done |
 | Production pipeline (train, eval) | [`.github/workflows/`](../.github/workflows/) (`ci.yml`, `pipeline.yml`) | written and syntax-checked; **not yet run on GitHub** |
 | Evaluation dashboards (TensorBoard) | `make tensorboard`; [`scripts/log_tensorboard.py`](../scripts/log_tensorboard.py) | done |
 | Model evaluation and metrics, visualizations | [`docs/metrics/`](metrics/README.md) and `docs/metrics/figures/` | done; confusion matrix, ROC and PR need `make retrain` |
