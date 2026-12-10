@@ -43,3 +43,6 @@ resources/**/*.pt
 resources/**/*.pth
 resources/**/*.onnx
 resources/**/*.h5
+
+# TensorBoard logs
+runs/
