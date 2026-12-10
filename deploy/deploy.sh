@@ -34,11 +34,13 @@ rsync -a --exclude '__pycache__' --exclude '*.pyc' --exclude '.pytest_cache' \
 mkdir -p "$STAGE/tests" "$STAGE/resources" "$STAGE/deploy"
 rsync -a tests/fixtures "$STAGE/tests/"
 rsync -a resources/benchmark "$STAGE/resources/"
+mkdir -p "$STAGE/docs/metrics"
+rsync -a docs/metrics/figures "$STAGE/docs/metrics/"   # images for the UI's "Model & metrics" tab
 for d in resources/videos/*/clips; do   # only the short demo clips, not raw downloads
   [ -d "$d" ] && mkdir -p "$STAGE/$(dirname "$d")" && rsync -a "$d" "$STAGE/$(dirname "$d")/"
 done
 cp deploy/Dockerfile "$STAGE/Dockerfile"
-cp deploy/smoke_test.py "$STAGE/deploy/"
+cp deploy/smoke_test.py deploy/h264_patch.py deploy/serve.py "$STAGE/deploy/"
 for w in p2/weights p4/weights; do
   if [ -d "$w" ]; then echo "Including model weights: $w"; else echo "No $w (stage falls back to its built-in default)"; fi
 done

@@ -5,9 +5,11 @@ This folder holds everything needed to put the Streamlit demo (`p1/app.py`) on a
 | file | what it does |
 |---|---|
 | `deploy.sh` | One command: enables the APIs, stages the build context, builds on Cloud Build, deploys to Cloud Run |
-| `Dockerfile` | Python 3.11 slim image that runs `streamlit run p1/app.py` on `$PORT` (8080) |
+| `Dockerfile` | Python 3.11 slim image (plus ffmpeg) that serves the app on `$PORT` (8080) via `serve.py` |
 | `cloudbuild.yaml` | Cloud Build steps: build the image, run `smoke_test.py` inside it, push to Artifact Registry |
-| `smoke_test.py` | Fails the build if the app can't import, clips are missing, or the annotated video has no frames; warns if the video isn't H.264 |
+| `smoke_test.py` | Fails the build if the app can't import, clips are missing, or the annotated video has no frames or isn't H.264 |
+| `serve.py` | Container entrypoint: installs the H.264 shim, then runs `streamlit run p1/app.py` |
+| `h264_patch.py` | Temporary shim: the Linux OpenCV wheel can't write H.264, so annotated videos are re-encoded with ffmpeg (browsers don't play `mp4v`). Remove once `p1/render.py` handles this |
 
 ## Deploy
 
@@ -23,7 +25,7 @@ The script prints the service URL at the end. Re-run it to ship a new version; e
 ## What goes into the image
 
 The repo `.gitignore` excludes the demo videos and model weights, so `deploy.sh` copies a clean build context instead of uploading the repo root:
-`core/`, `p1/`–`p4/`, `requirements.txt`, `tests/fixtures/` (seed clips), `resources/benchmark/` and `resources/videos/*/clips/` (~36 MB).
+`core/`, `p1/`–`p4/`, `requirements.txt`, `tests/fixtures/` (seed clips), `resources/benchmark/`, `resources/videos/*/clips/` (~36 MB) and `docs/metrics/figures/` (images for the "Model & metrics" tab).
 Optional weights are included if present locally: `p2/weights/fish_world.onnx` (see `p2/MODEL.md`) and `p4/weights/model.joblib` (see `p4/weights.md`). Without them those stages use their built-in fallbacks, same as a fresh local clone.
 
 ## Service settings
