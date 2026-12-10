@@ -30,7 +30,7 @@ Optional weights are included if present locally: `p2/weights/fish_world.onnx` (
 
 ## Service settings
 
-Public (`--allow-unauthenticated`), 2 vCPU / 4 GiB, 60-minute request timeout, session affinity (Streamlit uses a websocket per browser session), scale to zero when idle, at most 3 instances.
+Public (`--allow-unauthenticated`), 2 vCPU / 4 GiB, 60-minute request timeout, session affinity (Streamlit uses a websocket per browser session), scale to zero when idle, at most 1 instance.
 
 ## Known limits
 
