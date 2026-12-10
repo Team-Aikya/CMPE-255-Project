@@ -1,5 +1,6 @@
 # AquaWatch: aquarium fish health screening from video (CMPE 255)
 
+**[Live app](https://aquawatch-whnvpqak4q-uc.a.run.app)** ·
 **[Project report (PDF)](docs/report/AquaWatch_Project_Report.pdf)** ·
 **[Paper](docs/paper/AquaWatch_Paper.pdf)** ·
 **[Slide deck](docs/presentation/AquaWatch_Deck.pptx)** ·
@@ -127,7 +128,7 @@ ablations, figures and TensorBoard logs, and uploads them as artifacts.
 ## Deploying
 
 `deploy/deploy.sh` builds the app on Google Cloud Build, runs a smoke test inside the image and deploys to Cloud Run. See
-[`deploy/README.md`](deploy/README.md). Live URL: _not set; add it here when deployed_.
+[`deploy/README.md`](deploy/README.md). Live URL: <https://aquawatch-whnvpqak4q-uc.a.run.app>.
 
 ## Repository map
 
