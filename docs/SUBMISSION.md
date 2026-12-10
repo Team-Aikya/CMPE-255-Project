@@ -8,7 +8,7 @@ what is still open.
 | Requirement | Where | Status |
 |---|---|---|
 | README with details | [`README.md`](../README.md) | done |
-| Project paper (abstract, introduction, related work, data, methods, experiments, conclusion) | [`docs/paper/AquaWatch_Paper.pdf`](paper/AquaWatch_Paper.pdf), source [`.md`](paper/AquaWatch_Paper.md), references [`references.md`](paper/references.md) | done; author names to fill in |
+| Project paper (abstract, introduction, related work, data, methods, experiments, conclusion) | [`docs/paper/AquaWatch_Paper.pdf`](paper/AquaWatch_Paper.pdf), source [`.md`](paper/AquaWatch_Paper.md), references [`references.md`](paper/references.md) | done |
 | Presentation deck (PowerPoint) | [`docs/presentation/AquaWatch_Deck.pptx`](presentation/AquaWatch_Deck.pptx) | done |
 | Presentation video (5 to 15 min) | `docs/presentation/` (not made yet; script: [`presentation_script.md`](presentation_script.md)) | **open: record it and add the file or link** |
 | Methodology (CRISP-DM) | [`docs/methodology/CRISP-DM.md`](methodology/CRISP-DM.md) | done |
@@ -38,7 +38,7 @@ what is still open.
 ## Open items for the team (honest list)
 
 1. **Record the 5 to 15 minute video** and add it to the repository (or a link). The script is ready.
-2. **Fill in the author names** in the paper and the deck.
+2. Author names are filled in (paper and deck).
 3. **Retrain on a machine that has the disease datasets** (`make retrain`), so the confusion matrix, ROC, precision-recall and
    calibration figures can be produced, and so the classifier results in the paper are recomputed in this repository instead of
    copied from the earlier report. Until then they are labeled as recorded.

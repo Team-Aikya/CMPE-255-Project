@@ -136,7 +136,7 @@ bg.fill.fore_color.rgb = ACC
 bg.line.fill.background()
 text(s, Inches(0.8), Inches(2.0), Inches(11.5), Inches(1.2), "AquaWatch", 60, True, WHITE)
 text(s, Inches(0.8), Inches(3.2), Inches(11.5), Inches(1.2), "Screening aquarium fish health from video, with explainable alerts", 26, False, WHITE)
-text(s, Inches(0.8), Inches(5.2), Inches(11.5), Inches(1.0), ["Team Aikya • CMPE 255 • San José State University", "[Author 1] • [Author 2] • [Author 3] • [Author 4]"], 18, False, WHITE)
+text(s, Inches(0.8), Inches(5.2), Inches(11.5), Inches(1.0), ["Team Aikya • CMPE 255 • San José State University", "Manali Vijay Mankad • Jagath Jijo • Vedanti Vilas Kanade • Ayushi Vishwas Surange"], 18, False, WHITE)
 s.notes_slide.notes_text_frame.text = "Introduce the team and the project in one sentence: we take an aquarium video, find sick-looking fish, and tell the owner what to do."
 
 s = new("The problem", "Treatable fish illness is noticed too late",

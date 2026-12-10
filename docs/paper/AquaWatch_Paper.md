@@ -1,6 +1,6 @@
 # AquaWatch: CPU-Only Screening of Aquarium Fish Health from Video, with Interpretable Alerts
 
-**Team Aikya** (CMPE 255, San José State University): [Author 1], [Author 2], [Author 3], [Author 4]
+**Team Aikya** (CMPE 255, San José State University): Manali Vijay Mankad, Jagath Jijo, Vedanti Vilas Kanade, Ayushi Vishwas Surange
 *Replace the bracketed names before submission. Code, data notes and the deck are in the same repository.*
 
 ## Abstract
