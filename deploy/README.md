@@ -5,7 +5,7 @@ This folder holds everything needed to put the Streamlit demo (`p1/app.py`) on a
 | file | what it does |
 |---|---|
 | `deploy.sh` | One command: enables the APIs, stages the build context, builds on Cloud Build, deploys to Cloud Run |
-| `Dockerfile` | Python 3.11 slim image that runs `streamlit run p1/app.py` on `$PORT` (8080) |
+| `Dockerfile` | Python 3.11 slim image (plus ffmpeg) that serves the app on `$PORT` (8080) via `serve.py` |
 | `cloudbuild.yaml` | Cloud Build steps: build the image, run `smoke_test.py` inside it, push to Artifact Registry |
 | `smoke_test.py` | Fails the build if the app can't import, clips are missing, or the annotated video has no frames; warns if the video isn't H.264 |
 
