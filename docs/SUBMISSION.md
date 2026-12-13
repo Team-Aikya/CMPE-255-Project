@@ -10,7 +10,7 @@ what is still open.
 | README with details | [`README.md`](../README.md) | done |
 | Project paper (abstract, introduction, related work, data, methods, experiments, conclusion) | [`docs/paper/AquaWatch_Paper.pdf`](paper/AquaWatch_Paper.pdf), source [`.md`](paper/AquaWatch_Paper.md), references [`references.md`](paper/references.md) | done |
 | Presentation deck (PowerPoint) | [`docs/presentation/AquaWatch_Deck.pptx`](presentation/AquaWatch_Deck.pptx) | done |
-| Presentation video (5 to 15 min) | `docs/presentation/` (not made yet; script: [`presentation_script.md`](presentation_script.md)) | **open: record it and add the file or link** |
+| Presentation video (5 to 15 min) | [Google Drive](https://drive.google.com/file/d/16HJcdLKGYqnX0eFMZUWySzXCXvmbZftg/view?usp=drive_link) (script: [`presentation_script.md`](presentation_script.md)) | done |
 | Methodology (CRISP-DM) | [`docs/methodology/CRISP-DM.md`](methodology/CRISP-DM.md) | done |
 | Runnable app with retrain and infer | `make setup`, `streamlit run p1/app.py`; retrain: [`docs/RETRAIN.md`](RETRAIN.md) | infer done; retrain needs the datasets (not in git) |
 | Production demo of the website | <https://aquawatch-whnvpqak4q-uc.a.run.app> (Cloud Run; [`deploy/`](../deploy/README.md)) | done |

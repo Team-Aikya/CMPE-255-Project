@@ -2,6 +2,7 @@
 
 **[Live app](https://aquawatch-whnvpqak4q-uc.a.run.app)** ·
 **[Project report (PDF)](docs/report/AquaWatch_Project_Report.pdf)** ·
+**[Project video](https://drive.google.com/file/d/16HJcdLKGYqnX0eFMZUWySzXCXvmbZftg/view?usp=drive_link)** ·
 **[Paper](docs/paper/AquaWatch_Paper.pdf)** ·
 **[Slide deck](docs/presentation/AquaWatch_Deck.pptx)** ·
 **[Rubric to file map](docs/SUBMISSION.md)**
@@ -21,6 +22,7 @@ It is a screening aid, not a veterinary diagnosis. Everything runs offline on a 
 |---|---|
 | Paper (abstract, introduction, related work, data, methods, experiments, conclusion) | [`docs/paper/AquaWatch_Paper.pdf`](docs/paper/AquaWatch_Paper.pdf) (source: [`.md`](docs/paper/AquaWatch_Paper.md), [references](docs/paper/references.md)) |
 | Slide deck with speaker notes | [`docs/presentation/AquaWatch_Deck.pptx`](docs/presentation/AquaWatch_Deck.pptx) |
+| Project video | [Google Drive](https://drive.google.com/file/d/16HJcdLKGYqnX0eFMZUWySzXCXvmbZftg/view?usp=drive_link) |
 | Presentation script (5 minutes, four speakers) | [`docs/presentation_script.pdf`](docs/presentation_script.pdf) |
 | Methodology (CRISP-DM) | [`docs/methodology/CRISP-DM.md`](docs/methodology/CRISP-DM.md) |
 | Metrics, figures, how to read them | [`docs/metrics/README.md`](docs/metrics/README.md) |
